@@ -72,7 +72,7 @@ export default function Settings() {
       <Card>
         <Heading>About Luminary</Heading>
         <View style={{ gap: 6, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: t.border }}>
-          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700', fontStyle: 'italic' }}>In loving memory of Rafi</Text>
+          <Text style={{ color: t.text, fontSize: 17, fontFamily: 'Inter_500Medium', fontStyle: 'italic' }}>In loving memory of Rafi</Text>
           <Body muted>
             Created in memory of a life touched by dementia, and inspired by the belief that understanding, protecting and nurturing brain health
             matters at every age.

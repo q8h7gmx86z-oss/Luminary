@@ -98,15 +98,15 @@ export function AuraNote({
       accessibilityLabel={ask ? undefined : `${title}: ${line.text}`}
       style={[
         { flexDirection: 'row', alignItems: 'center', gap: 4, width: '100%' },
-        framed ? { backgroundColor: t.surface, borderRadius: radii.panel, borderWidth: 1, borderColor: t.border, paddingVertical: 10, paddingRight: 16, paddingLeft: 4 } : null,
+        framed ? { backgroundColor: t.surfaceRaised, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, paddingVertical: 14, paddingRight: 18, paddingLeft: 6 } : null,
       ]}
     >
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ marginVertical: -6 }}>
         <AuraOrb state={state} size={22} still={still} />
       </View>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={[type.overline, { color: t.muted, fontSize: 10 }]}>{title}</Text>
-        <Text style={{ color: t.text, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 }}>{line.text}</Text>
+        <Text style={[type.overline, { color: t.gold }]}>{title}</Text>
+        <Text style={[type.italic, { color: t.textSoft, fontSize: 18, lineHeight: 27 }]}>{line.text}</Text>
         {ask ? (
           <Pressable
             accessibilityRole="link"
@@ -115,7 +115,7 @@ export function AuraNote({
             hitSlop={8}
             style={{ alignSelf: 'flex-start', marginTop: 4 }}
           >
-            <Text style={{ color: t.lavender, fontFamily: fonts.semibold, fontSize: 13 }}>Ask Aura</Text>
+            <Text style={[type.link, { color: t.silver }]}>Ask Aura</Text>
           </Pressable>
         ) : null}
       </View>

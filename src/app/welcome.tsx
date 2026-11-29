@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { LogoMark } from '@/components/Logo';
+import { HomeLogo } from '@/components/chrome';
 import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
 import { AgeGroup, useStore } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -17,14 +17,14 @@ function Choice({ label, on, onPress }: { label: string; on: boolean; onPress: (
       style={{
         minHeight: 46,
         paddingHorizontal: 14,
-        borderRadius: 12,
-        borderWidth: 2,
-        borderColor: on ? t.primary : t.border,
-        backgroundColor: on ? t.soft : t.surface,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderColor: on ? t.gold : t.accentLine,
+        backgroundColor: on ? t.brandSelected : t.surface,
         justifyContent: 'center',
       }}
     >
-      <Text style={{ color: t.text, fontSize: 16, fontWeight: on ? '700' : '500' }}>{label}</Text>
+      <Text style={{ color: on ? t.gold : t.text, fontSize: 18, fontFamily: 'CormorantGaramond_500Medium' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -35,15 +35,14 @@ export default function Welcome() {
   const [age, setAge] = useState<AgeGroup | null>(null);
 
   return (
-    <Screen>
-      <View style={{ height: 24 }} />
-      <LogoMark size={96} />
+    <Screen chrome={false} width="narrow">
+      <HomeLogo />
       <Title>Welcome to Luminary</Title>
       <Body>
         Your brain trainer. Daily workouts that adapt to you, a Sharpness score that shows your progress, and tactics built for every
         kind of brain, including ADHD.
       </Body>
-      <Text style={{ color: t.muted, fontStyle: 'italic', textAlign: 'center', fontSize: 14 }}>In loving memory of Rafi (Rafaela), 1947–2025</Text>
+      <Text style={{ color: t.textSoft, fontFamily: 'CormorantGaramond_400Regular_Italic', textAlign: 'center', fontSize: 17 }}>In loving memory of Rafi (Rafaela), 1947–2025</Text>
 
       <Card>
         <Heading>Before you start</Heading>

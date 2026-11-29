@@ -73,12 +73,12 @@ export default function ReasoningTest() {
     body = (
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, flexGrow: 1, justifyContent: 'center', maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ backgroundColor: NAVY, borderRadius: 22, padding: 22, gap: 10 }}>
-          <Text style={{ color: GOLD, fontWeight: '800', letterSpacing: 1, fontSize: 12 }}>REASONING ASSESSMENT</Text>
-          <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900' }}>Put your reasoning to the test</Text>
+          <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', letterSpacing: 1, fontSize: 12 }}>REASONING ASSESSMENT</Text>
+          <Text style={{ color: '#F3EFE8', fontSize: 30, fontFamily: 'CormorantGaramond_600SemiBold' }}>Put your reasoning to the test</Text>
           <Text style={{ color: '#D7DCF5', fontSize: 16, lineHeight: 23 }}>
             20 questions in three timed sections: patterns, numbers and words. About 13 minutes. Questions get harder as you go.
           </Text>
-          {last ? <Text style={{ color: GOLD, fontWeight: '700' }}>Your last score: {savedScore(last)} / 100</Text> : null}
+          {last ? <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium' }}>Your last score: {savedScore(last)} / 100</Text> : null}
         </View>
         {[
           ['Patterns', '8 questions · 6 minutes'],
@@ -86,7 +86,7 @@ export default function ReasoningTest() {
           ['Words', '6 questions · 3 minutes'],
         ].map(([n, d]) => (
           <View key={n} style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 14, borderRadius: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
-            <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{n}</Text>
+            <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>{n}</Text>
             <Text style={{ color: t.muted }}>{d}</Text>
           </View>
         ))}
@@ -110,10 +110,10 @@ export default function ReasoningTest() {
     const sec = sections[stage.s];
     body = (
       <View style={{ flex: 1, padding: 20, gap: 16, justifyContent: 'center', alignItems: 'center' }}>
-        <Text style={{ color: t.primary, fontWeight: '800', letterSpacing: 1 }}>SECTION {stage.s + 1} OF 3</Text>
-        <Text style={{ color: t.text, fontSize: 32, fontWeight: '900' }}>{sec.name}</Text>
+        <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', letterSpacing: 1 }}>SECTION {stage.s + 1} OF 3</Text>
+        <Text style={{ color: t.text, fontSize: 32, fontFamily: 'CormorantGaramond_600SemiBold' }}>{sec.name}</Text>
         <Text style={{ color: t.muted, fontSize: 16, textAlign: 'center', maxWidth: 420, lineHeight: 23 }}>{SECTION_INTRO[sec.id]}</Text>
-        <Text style={{ color: t.text, fontWeight: '700' }}>
+        <Text style={{ color: t.text, fontFamily: 'Inter_500Medium' }}>
           {sec.items.length} questions · {formatClock(sec.seconds)}
         </Text>
         <View style={{ flexDirection: 'row', width: '100%', maxWidth: 420 }}>
@@ -135,14 +135,14 @@ export default function ReasoningTest() {
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: t.text, fontWeight: '800', fontSize: 18 }}>{sec.name}</Text>
+            <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 18 }}>{sec.name}</Text>
             <Text style={{ color: t.muted, fontSize: 13 }}>
               Question {stage.i + 1} of {sec.items.length}
             </Text>
           </View>
           <Text
             accessibilityLabel={`${left} seconds left`}
-            style={{ color: left <= 30 ? t.help : t.text, fontWeight: '800', fontSize: 20, fontVariant: ['tabular-nums'] }}
+            style={{ color: left <= 30 ? t.help : t.text, fontFamily: 'Inter_500Medium', fontSize: 20, fontVariant: ['tabular-nums'] }}
           >
             {formatClock(left)}
           </Text>
@@ -153,7 +153,7 @@ export default function ReasoningTest() {
         <ScrollView contentContainerStyle={{ padding: 20, gap: 18, alignItems: 'center' }}>
           <ItemView key={`${stage.s}-${stage.i}`} item={item} width={inner} onAnswer={answer} />
           <Pressable accessibilityRole="button" onPress={() => answer(null)} hitSlop={10}>
-            <Text style={{ color: t.muted, fontWeight: '700' }}>Skip this one</Text>
+            <Text style={{ color: t.muted, fontFamily: 'Inter_500Medium' }}>Skip this one</Text>
           </Pressable>
         </ScrollView>
       </View>
@@ -163,11 +163,11 @@ export default function ReasoningTest() {
     body = (
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ backgroundColor: NAVY, borderRadius: 22, padding: 22, gap: 6, alignItems: 'center' }}>
-          <Text style={{ color: GOLD, fontWeight: '800', letterSpacing: 1, fontSize: 12 }}>EXPERIMENTAL REASONING SCORE</Text>
-          <Text style={{ color: '#FFFFFF', fontSize: 72, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{score.score}</Text>
-          <Text style={{ color: '#8C97C9', fontSize: 16, fontWeight: '700' }}>out of 100</Text>
+          <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', letterSpacing: 1, fontSize: 12 }}>EXPERIMENTAL REASONING SCORE</Text>
+          <Text style={{ color: '#F3EFE8', fontSize: 72, fontFamily: 'CormorantGaramond_600SemiBold', fontVariant: ['tabular-nums'] }}>{score.score}</Text>
+          <Text style={{ color: '#8C97C9', fontSize: 16, fontFamily: 'Inter_500Medium' }}>out of 100</Text>
           {previous.length > 1 ? (
-            <Text style={{ color: GOLD, fontSize: 16, fontWeight: '800' }}>
+            <Text style={{ color: GOLD, fontSize: 16, fontFamily: 'Inter_500Medium' }}>
               {(() => {
                 const before = savedScore(previous[previous.length - 2]);
                 const diff = score.score - before;
@@ -184,8 +184,8 @@ export default function ReasoningTest() {
           return (
             <View key={s.id} style={{ gap: 6, padding: 14, borderRadius: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{s.name}</Text>
-                <Text style={{ color: t.text, fontWeight: '800' }}>
+                <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>{s.name}</Text>
+                <Text style={{ color: t.text, fontFamily: 'Inter_500Medium' }}>
                   {r.right} / {r.total}
                 </Text>
               </View>
@@ -214,7 +214,7 @@ export default function ReasoningTest() {
       <Stack.Screen options={{ headerShown: false }} />
       {stage.kind === 'section' ? (
         <Pressable accessibilityRole="button" onPress={quit} hitSlop={10} style={{ position: 'absolute', right: 16, top: 12, zIndex: 2 }}>
-          <Text style={{ color: t.muted, fontWeight: '700' }}>Stop</Text>
+          <Text style={{ color: t.muted, fontFamily: 'Inter_500Medium' }}>Stop</Text>
         </Pressable>
       ) : null}
       {body}
@@ -237,11 +237,11 @@ function ItemView({ item, width, onAnswer }: { item: Item; width: number; onAnsw
               accessibilityLabel={i === 8 ? 'Missing square' : describeCell(c, item.shapes)}
               style={{ width: cell, height: cell, borderRadius: 12, backgroundColor: t.surface, borderWidth: 1.5, borderColor: i === 8 ? t.primary : t.border, alignItems: 'center', justifyContent: 'center', borderStyle: i === 8 ? 'dashed' : 'solid' }}
             >
-              {i === 8 ? <Text style={{ color: t.primary, fontSize: 36, fontWeight: '900' }}>?</Text> : <MatrixCell cell={c} shapes={item.shapes} size={cell - 8} />}
+              {i === 8 ? <Text style={{ color: t.primary, fontSize: 36, fontFamily: 'CormorantGaramond_600SemiBold' }}>?</Text> : <MatrixCell cell={c} shapes={item.shapes} size={cell - 8} />}
             </View>
           ))}
         </View>
-        <Text style={{ color: t.muted, fontWeight: '700' }}>Which square completes the grid?</Text>
+        <Text style={{ color: t.muted, fontFamily: 'Inter_500Medium' }}>Which square completes the grid?</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: opt * 3 + 20, gap: 10 }}>
           {item.options.map((c, i) => (
             <Pressable
@@ -261,11 +261,11 @@ function ItemView({ item, width, onAnswer }: { item: Item; width: number; onAnsw
   if (item.kind === 'series') {
     return (
       <View style={{ gap: 22, alignItems: 'center', width: '100%' }}>
-        <Text style={{ color: t.muted, fontWeight: '700' }}>What comes next?</Text>
+        <Text style={{ color: t.muted, fontFamily: 'Inter_500Medium' }}>What comes next?</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }} accessible accessibilityLabel={`${item.terms.join(', ')}, then what?`}>
           {[...item.terms.map(String), '?'].map((v, i) => (
             <View key={i} style={{ minWidth: 44, paddingHorizontal: 8, height: 52, borderRadius: 12, backgroundColor: v === '?' ? t.soft : t.surface, borderWidth: 1.5, borderColor: v === '?' ? t.primary : t.border, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: v === '?' ? t.primary : t.text, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{v}</Text>
+              <Text style={{ color: v === '?' ? t.primary : t.text, fontSize: 20, fontFamily: 'Inter_500Medium', fontVariant: ['tabular-nums'] }}>{v}</Text>
             </View>
           ))}
         </View>
@@ -279,7 +279,7 @@ function ItemView({ item, width, onAnswer }: { item: Item; width: number; onAnsw
   }
   return (
     <View style={{ gap: 18, width: '100%', maxWidth: 440 }}>
-      <Text style={{ color: t.text, fontSize: 22, fontWeight: '800', textAlign: 'center' }}>{item.prompt}</Text>
+      <Text style={{ color: t.text, fontSize: 22, fontFamily: 'Inter_500Medium', textAlign: 'center' }}>{item.prompt}</Text>
       {item.options.map((o, i) => (
         <Choice key={i} label={o} onPress={() => onAnswer(i)} wide />
       ))}
@@ -305,7 +305,7 @@ function Choice({ label, onPress, wide }: { label: string; onPress: () => void; 
         justifyContent: 'center',
       })}
     >
-      <Text style={{ color: t.text, fontSize: 19, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{label}</Text>
+      <Text style={{ color: t.text, fontSize: 19, fontFamily: 'Inter_500Medium', fontVariant: ['tabular-nums'] }}>{label}</Text>
     </Pressable>
   );
 }

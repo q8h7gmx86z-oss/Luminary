@@ -44,7 +44,7 @@ export default function BenchmarkRun() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Luminary Benchmark</Text>
+          <Text style={{ color: t.text, fontSize: 18, fontFamily: 'Inter_500Medium' }}>Luminary Benchmark</Text>
           <Text style={{ color: t.muted, fontSize: 13 }}>
             Task {i + 1} of {STEPS.length} · {step.name}
           </Text>

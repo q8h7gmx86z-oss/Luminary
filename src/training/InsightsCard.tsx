@@ -60,7 +60,7 @@ export function InsightsCard() {
       ) : (
         ready.map((i) => (
           <View key={i.id} style={{ gap: 4, paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.border }}>
-            <Text style={{ color: t.text, fontWeight: '800', fontSize: 16 }}>{TITLES[i.id]}</Text>
+            <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>{TITLES[i.id]}</Text>
             <Text style={{ color: t.text, fontSize: 15, lineHeight: 22 }}>{describeInsight(i)}</Text>
             <Text style={{ color: t.muted, fontSize: 12 }}>
               Based on {i.n[0]} and {i.n[1]} days.
@@ -76,10 +76,10 @@ export function InsightsCard() {
       </Body>
       <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
         <Pressable accessibilityRole="link" onPress={() => router.push('/sleep')} hitSlop={6}>
-          <Text style={{ color: t.primary, fontWeight: '700' }}>Log sleep</Text>
+          <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium' }}>Log sleep</Text>
         </Pressable>
         <Pressable accessibilityRole="link" onPress={() => router.push('/mood')} hitSlop={6}>
-          <Text style={{ color: t.primary, fontWeight: '700' }}>Mood check-in</Text>
+          <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium' }}>Mood check-in</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => setSetting('insights', false)} hitSlop={6}>
           <Text style={{ color: t.muted, textDecorationLine: 'underline' }}>Turn off</Text>

@@ -111,20 +111,20 @@ export function GameRunner({
       hm && hv !== undefined ? { label: hm.label, value: hm.unit === 'ms' ? `${hv} ms` : hm.unit === 'pct' ? `${Math.round(hv * 100)}%` : `${hv}` } : null;
     return (
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, alignItems: 'center', flexGrow: 1, justifyContent: 'center' }} style={{ backgroundColor: NAVY }}>
-        <Text style={{ fontSize: 15, color: GLOW[info.skill], fontWeight: '800', letterSpacing: 0.5 }}>{skill.name.toUpperCase()}</Text>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: ON_NAVY }}>{info.name}</Text>
-        <Text style={{ fontSize: 64, fontWeight: '800', color: GOLD, fontVariant: ['tabular-nums'] }}>{result.score}</Text>
+        <Text style={{ fontSize: 15, color: GLOW[info.skill], fontFamily: 'Inter_500Medium', letterSpacing: 0.5 }}>{skill.name.toUpperCase()}</Text>
+        <Text style={{ fontSize: 26, fontFamily: 'Inter_500Medium', color: ON_NAVY }}>{info.name}</Text>
+        <Text style={{ fontSize: 64, fontFamily: 'Inter_500Medium', color: GOLD, fontVariant: ['tabular-nums'] }}>{result.score}</Text>
         {challengeLevel !== undefined ? (
-          <Text style={{ color: cleared ? GOLD : ON_NAVY_MUTED, fontWeight: '800', fontSize: 18 }}>{cleared ? 'Challenge complete.' : 'Challenge not met. A new challenge is set tomorrow.'}</Text>
+          <Text style={{ color: cleared ? GOLD : ON_NAVY_MUTED, fontFamily: 'Inter_500Medium', fontSize: 18 }}>{cleared ? 'Challenge complete.' : 'Challenge not met. A new challenge is set tomorrow.'}</Text>
         ) : null}
-        {isBest ? <Text style={{ color: GOLD, fontWeight: '800', fontSize: 17 }}>★ Personal record</Text> : <Text style={{ color: ON_NAVY_MUTED }}>Personal best: {best}</Text>}
+        {isBest ? <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', fontSize: 17 }}>★ Personal record</Text> : <Text style={{ color: ON_NAVY_MUTED }}>Personal best: {best}</Text>}
         <View style={{ flexDirection: 'row', gap: 12, width: '100%', maxWidth: 420 }}>
           <Stat label="Accuracy" value={`${Math.round(result.accuracy * 100)}%`} />
           {result.rtMedian ?? result.rtMs ? <Stat label="Median speed" value={`${Math.round((result.rtMedian ?? result.rtMs)!)} ms`} /> : null}
           <Stat label="Next level" value={`${newLevel}`} hint={newLevel > result.level ? 'Up' : newLevel < result.level ? 'Easier' : 'Same'} />
         </View>
         {highlight ? (
-          <Text style={{ color: ON_NAVY, textAlign: 'center', maxWidth: 420, fontWeight: '700' }}>
+          <Text style={{ color: ON_NAVY, textAlign: 'center', maxWidth: 420, fontFamily: 'Inter_500Medium' }}>
             {highlight.label}: {highlight.value}
           </Text>
         ) : null}
@@ -152,8 +152,8 @@ export function GameRunner({
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 16, alignItems: 'center', flexGrow: 1, justifyContent: 'center' }} style={{ backgroundColor: t.bg }}>
       <GameBadge game={info.id} size={96} />
-      <Text style={{ fontSize: 15, color: skill.color, fontWeight: '700', letterSpacing: 0.5 }}>{skill.name.toUpperCase()}</Text>
-      <Text style={{ fontSize: 28, fontWeight: '800', color: t.text }}>{info.name}</Text>
+      <Text style={{ fontSize: 15, color: skill.color, fontFamily: 'Inter_500Medium', letterSpacing: 0.5 }}>{skill.name.toUpperCase()}</Text>
+      <Text style={{ fontSize: 28, fontFamily: 'Inter_500Medium', color: t.text }}>{info.name}</Text>
       <Text style={{ fontSize: 17, color: t.muted, textAlign: 'center' }}>{info.tagline}</Text>
       <View style={{ gap: 8, width: '100%', maxWidth: 440, backgroundColor: t.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: t.border }}>
         {info.howTo.map((h, i) => (
@@ -192,7 +192,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <View style={{ flex: 1, backgroundColor: NAVY_TILE, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: NAVY_LINE, alignItems: 'center' }}>
       <Text style={{ color: ON_NAVY_MUTED, fontSize: 12 }}>{label}</Text>
-      <Text style={{ color: ON_NAVY, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{value}</Text>
+      <Text style={{ color: ON_NAVY, fontSize: 20, fontFamily: 'Inter_500Medium', fontVariant: ['tabular-nums'] }}>{value}</Text>
       {hint ? <Text style={{ color: ON_NAVY_MUTED, fontSize: 12 }}>{hint}</Text> : null}
     </View>
   );

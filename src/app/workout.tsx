@@ -171,20 +171,20 @@ function Summary({ focus, results, before, after, firstTime }: { focus: boolean;
         style={({ pressed }) => ({
           width: '100%',
           maxWidth: 440,
-          backgroundColor: t.primary,
+          backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold,
           borderRadius: radii.button,
           minHeight: 52,
           flexDirection: 'row',
           gap: 8,
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: t.primaryGlow,
+          boxShadow: undefined,
           opacity: pressed ? 0.9 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         })}
       >
-        <Text style={{ color: '#FFFFFF', fontSize: 16, fontFamily: fonts.semibold }}>See your progress</Text>
-        <Icon name="arrow" size={18} color="#FFFFFF" strokeWidth={2.2} />
+        <Text style={{ color: t.gold, fontSize: 16, fontFamily: fonts.semibold }}>See your progress</Text>
+        <Icon name="arrow" size={18} color={t.gold} strokeWidth={2.2} />
       </Pressable>
     </ScrollView>
   );

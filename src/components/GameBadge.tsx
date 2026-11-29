@@ -33,7 +33,7 @@ export function GameBadge({ game, size = 40 }: { game: GameId; size?: number }) 
  * A soft violet light falling from the top corner of a panel. Restrained on purpose.
  * Place it as the first child of a panel that has overflow: 'hidden'.
  */
-export function NavyGlow({ width = 360, height = 240, color = '#7561E8' }: { width?: number; height?: number; color?: string }) {
+export function NavyGlow({ width = 360, height = 240, color = '#E5C787' }: { width?: number; height?: number; color?: string }) {
   const id = `n${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   if (useOptionalSettings()?.visuals === 'minimal') return null;
   return (
@@ -47,7 +47,7 @@ export function NavyGlow({ width = 360, height = 240, color = '#7561E8' }: { wid
     >
       <Defs>
         <RadialGradient id={id} cx="0.9" cy="0" r="0.8">
-          <Stop offset="0" stopColor={color} stopOpacity={0.28} />
+          <Stop offset="0" stopColor={color} stopOpacity={0.14} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </RadialGradient>
       </Defs>

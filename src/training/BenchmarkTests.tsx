@@ -195,13 +195,13 @@ export function SpanTest({ onDone }: { onDone: Done }) {
         {dir === 'forward' ? 'Forwards: enter the digits in the order shown.' : 'Backwards: enter the digits in reverse order, last one first.'}
       </Instruction>
       <View accessible accessibilityLiveRegion="assertive" accessibilityLabel={shown ?? (phase === 'input' ? 'Enter the digits' : 'Watch')} style={{ width: 140, height: 140, borderRadius: 24, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: t.text, fontSize: 72, fontWeight: '800' }}>{shown ?? ''}</Text>
+        <Text style={{ color: t.text, fontSize: 72, fontFamily: 'Inter_500Medium' }}>{shown ?? ''}</Text>
       </View>
       <Text style={{ color: t.text, fontSize: 26, letterSpacing: 6, height: 34, fontVariant: ['tabular-nums'] }}>{phase === 'input' ? typed.padEnd(list.length, '·') : ''}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: 3 * 72 + 2 * 10, gap: 10, opacity: phase === 'input' ? 1 : 0.35 }}>
         {KEYS.map((k) => (
           <Pressable key={k} accessibilityRole="button" accessibilityLabel={k} disabled={phase !== 'input'} onPress={() => key(k)} style={({ pressed }) => ({ width: 72, height: 56, borderRadius: 14, borderWidth: 1, borderColor: t.border, backgroundColor: pressed ? t.soft : t.surface, alignItems: 'center', justifyContent: 'center' })}>
-            <Text style={{ color: t.text, fontSize: 22, fontWeight: '700' }}>{k}</Text>
+            <Text style={{ color: t.text, fontSize: 22, fontFamily: 'Inter_500Medium' }}>{k}</Text>
           </Pressable>
         ))}
       </View>
@@ -264,7 +264,7 @@ export function TrailsTest({ onDone }: { onDone: Done }) {
               {...tapIn(() => tap(i))}
               style={{ position: 'absolute', left: p.x * board - r, top: p.y * board - r, width: r * 2, height: r * 2, borderRadius: r, borderWidth: 1.5, borderColor: miss === i ? t.help : done ? t.teal : t.lavender, backgroundColor: done ? t.teal + '33' : t.bg, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{labels[i]}</Text>
+              <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>{labels[i]}</Text>
             </Pressable>
           );
         })}
@@ -332,7 +332,7 @@ export function CodingTest({ onDone }: { onDone: Done }) {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: 3 * 72 + 2 * 10, gap: 10 }}>
           {KEYS.map((k) => (
             <Pressable key={k} accessibilityRole="button" accessibilityLabel={k} {...tapIn(() => answer(Number(k) - 1))} style={({ pressed }) => ({ width: 72, height: 52, borderRadius: 14, borderWidth: 1, borderColor: t.border, backgroundColor: pressed ? t.soft : t.surface, alignItems: 'center', justifyContent: 'center' })}>
-              <Text style={{ color: t.text, fontSize: 22, fontWeight: '700' }}>{k}</Text>
+              <Text style={{ color: t.text, fontSize: 22, fontFamily: 'Inter_500Medium' }}>{k}</Text>
             </Pressable>
           ))}
         </View>

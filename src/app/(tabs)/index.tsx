@@ -11,7 +11,8 @@ import { networkLevels, SkillNetwork } from '@/components/SkillNetwork';
 import { ChampionshipsCard } from '@/training/ChampionshipsUI';
 import { LabToday } from '@/lab/WholeBrainCard';
 import { ProgrammeCard } from '@/real/ProgrammeCard';
-import { Body, Button, Card, Checkbox, Heading, Overline, Screen } from '@/components/ui';
+import { Body, Button, Card, Checkbox, DoorCard, Eyebrow, Heading, Italic, Overline, Screen, TextLink } from '@/components/ui';
+import { GLYPH } from '@/components/chrome';
 import { HABITS } from '@/content/content';
 import { ResearchLink } from '@/components/Research';
 import { dayKey } from '@/lib/logic';
@@ -42,9 +43,9 @@ const WEEKLY_TARGET = 3;
 function Stat({ label, value }: { label: string; value: string }) {
   const t = useTheme();
   return (
-    <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, gap: 4 }}>
-      <Text style={[type.overline, { color: t.muted, fontSize: 9.5 }]}>{label}</Text>
-      <Text style={[type.number, { color: t.text }]}>{value}</Text>
+    <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: t.accentLine, paddingTop: 10, gap: 4, alignItems: 'center' }}>
+      <Text style={[type.overline, { color: t.muted, fontSize: 10 }]}>{label}</Text>
+      <Text style={[type.value, { color: t.gold }]}>{value}</Text>
     </View>
   );
 }
@@ -70,8 +71,8 @@ function PerformancePanel() {
   const netW = Math.min(250, Math.round(Math.min(width, 640) * 0.6));
 
   return (
-    <View style={{ backgroundColor: t.surface, borderRadius: radii.panel, borderWidth: 1, borderColor: t.border, padding: 16, paddingBottom: 14, overflow: 'hidden' }}>
-      <NavyGlow />
+    <View style={{ backgroundColor: t.surfaceRaised, borderRadius: radii.panel, borderWidth: 1, borderColor: t.accentLine, padding: 22, paddingBottom: 18, overflow: 'hidden' }}>
+      <NavyGlow color={t.gold} />
       <View style={{ position: 'absolute', right: -24, top: -10 }}>
         <SkillNetwork width={netW} height={Math.round(netW * 0.74)} level={networkLevels(levels, played, MAX_LEVEL)} dim={empty ? 0.5 : 0.9} />
       </View>
@@ -83,26 +84,26 @@ function PerformancePanel() {
         hitSlop={8}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}
       >
-        <Overline>Performance score</Overline>
-        <Icon name="info" size={13} color={t.muted} strokeWidth={2} />
+        <Overline color={t.gold}>Performance score</Overline>
+        <Icon name="info" size={13} color={t.gold} strokeWidth={1.6} />
       </Pressable>
 
       {empty ? (
         <View style={{ marginTop: 10, gap: 6, maxWidth: 220 }}>
-          <Text style={[type.title, { color: t.text }]}>Not yet measured</Text>
+          <Text style={[type.title, { color: t.gold }]}>Not yet measured</Text>
           <Text style={[type.caption, { color: t.muted }]}>Your first workout sets your baseline. Every session after is measured against it.</Text>
         </View>
       ) : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 8 }}>
-            <Text style={[type.metric, { color: t.text, lineHeight: 56 }]} accessibilityLabel={`${now.total} out of ${MAX_SHARPNESS}`}>
+            <Text style={[type.metric, { color: t.gold, lineHeight: 60 }]} accessibilityLabel={`${now.total} out of ${MAX_SHARPNESS}`}>
               {score}
             </Text>
             <Text style={[type.number, { color: t.muted, fontSize: 15, fontFamily: fonts.body }]}>/ {MAX_SHARPNESS}</Text>
           </View>
           {gain > 0 ? (
-            <View style={{ alignSelf: 'flex-start', marginTop: 8, backgroundColor: t.goldSoft, borderRadius: 13, height: 26, paddingHorizontal: 10, justifyContent: 'center' }}>
-              <Text style={{ color: t.gold, fontFamily: fonts.semibold, fontSize: 12 }}>+{gain} since baseline</Text>
+            <View style={{ alignSelf: 'flex-start', marginTop: 8, borderColor: t.accentLine, borderWidth: 1, borderRadius: 999, height: 26, paddingHorizontal: 10, justifyContent: 'center' }}>
+              <Text style={{ color: t.gold, fontFamily: fonts.medium, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' }}>+{gain} since baseline</Text>
             </View>
           ) : null}
           <Text style={[type.caption, { color: t.muted, marginTop: 10, maxWidth: 220 }]}>
@@ -134,17 +135,17 @@ function WorkoutRow({ game, reason }: { game: GameId; reason: string }) {
   const info = GAMES[game];
   const level = state.training.levels[game] ?? 1;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.row, borderWidth: 1, borderColor: t.border, backgroundColor: 'rgba(241, 240, 250, 0.03)' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, backgroundColor: t.surfaceRaised }}>
       <GameBadge game={game} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={[type.label, { color: t.text }]}>{info.name}</Text>
           <Text style={[type.caption, { color: t.muted, fontVariant: ['tabular-nums'] }]}>Lv {level}</Text>
         </View>
-        <Text style={{ color: info.accent, fontFamily: fonts.medium, fontSize: 12.5 }}>{SKILLS[info.skill].name}</Text>
+        <Text style={[type.overline, { color: t.gold, opacity: 0.9 }]}>{SKILLS[info.skill].name}</Text>
         <Text style={[type.caption, { color: t.muted }]}>{reason}</Text>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(241, 240, 250, 0.08)', marginTop: 6, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: info.accent, opacity: 0.85 }} />
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: t.hairline, marginTop: 6, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: t.silver, opacity: 0.85 }} />
         </View>
       </View>
     </View>
@@ -182,6 +183,35 @@ function TodayBrief({ plan }: { plan: ReturnType<typeof useTodayPlan> }) {
   );
 }
 
+const DOORS: { glyph: string; name: string; description: string; href: string }[] = [
+  { glyph: '△', name: 'Train', description: 'Every task, by skill or by feel.', href: '/train' },
+  { glyph: '○', name: 'Progress', description: 'Your results against your own baseline.', href: '/progress' },
+  { glyph: '✦', name: 'Focus', description: 'Tools for attention and getting started.', href: '/focus' },
+  { glyph: '∴', name: 'Learn', description: 'The science behind each exercise.', href: '/learn' },
+  { glyph: '✦', name: 'Championships', description: 'Adaptive events and a season to run.', href: '/championships' },
+  { glyph: '☾', name: 'The Rafi Programme', description: 'Long-term brain health, step by step.', href: '/rafi' },
+];
+
+/** Doors into the main sections: three across on wide screens, rows on narrow ones. */
+function Doors() {
+  const { width } = useWindowDimensions();
+  const narrow = width <= 560;
+  const perRow = narrow ? 1 : 3;
+  const rows: (typeof DOORS)[] = [];
+  for (let i = 0; i < DOORS.length; i += perRow) rows.push(DOORS.slice(i, i + perRow));
+  return (
+    <View style={{ gap: 12 }}>
+      {rows.map((r, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
+          {r.map((d) => (
+            <DoorCard key={d.name} glyph={d.glyph} name={d.name} description={d.description} row={narrow} onPress={() => router.push(d.href as never)} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export default function Today() {
   const { state, toggleHabit } = useStore();
   const t = useTheme();
@@ -199,60 +229,40 @@ export default function Today() {
 
   return (
     <Screen>
-      <View style={{ gap: 4 }}>
-        <Overline>{dateLine()}</Overline>
-        <Text accessibilityRole="header" style={[type.title, { color: t.text }]}>
+      <View style={{ gap: 10, alignItems: 'center' }}>
+        <Eyebrow>The cognitive performance studio</Eyebrow>
+        <Text style={[type.subtitle, { color: t.muted, textAlign: 'center' }]}>{dateLine()}</Text>
+        <Text accessibilityRole="header" style={[type.greeting, { color: t.text, textAlign: 'center', marginTop: 8 }]}>
           {greeting()}
-          {'\n'}
-          <Text style={{ color: t.lavender }}>{workedOut ? 'Session banked.' : 'Let’s get sharp.'}</Text>
         </Text>
+        <Italic style={{ textAlign: 'center', maxWidth: 480 }}>
+          {workedOut
+            ? 'Today’s session is banked. Anything more today is optional practice.'
+            : `Today’s workout is ready: ${plan.length} tasks, about ${prefs.sessionMinutes} minutes, chosen from your recent results.`}
+        </Italic>
       </View>
 
       <PerformancePanel />
 
       <TodayBrief plan={plan} />
 
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={[type.section, { color: t.text }]}>
-            {workedOut ? 'Train again' : 'Today’s workout'}
-          </Text>
-          <Text style={[type.caption, { color: t.muted }]}>
-            {prefs.sessionMinutes} min · {GOAL_NAMES[prefs.goal]}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
-          <Icon name="wind" size={16} color={t.muted} />
-          <Text style={[type.caption, { color: t.muted }]}>Starts with a 1-minute breathing warm-up</Text>
-        </View>
+      <View style={{ gap: 12 }}>
+        <Heading>{workedOut ? `${GLYPH.star}  Train again  ${GLYPH.star}` : `${GLYPH.star}  Today’s workout  ${GLYPH.star}`}</Heading>
+        <Text style={[type.subtitle, { color: t.muted, textAlign: 'center' }]}>
+          {prefs.sessionMinutes} min · {GOAL_NAMES[prefs.goal]} · 1-minute breathing warm-up
+        </Text>
         <View style={{ gap: 8 }}>
           {plan.map((p) => (
             <WorkoutRow key={p.game} game={p.game} reason={p.reason} />
           ))}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/workout')}
-          style={({ pressed }) => ({
-            backgroundColor: t.primary,
-            borderRadius: radii.button,
-            minHeight: 52,
-            flexDirection: 'row',
-            gap: 8,
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: t.primaryGlow,
-            opacity: pressed ? 0.9 : 1,
-            transform: [{ scale: pressed ? 0.98 : 1 }],
-          })}
-        >
-          <Text style={{ color: '#FFFFFF', fontSize: 16, fontFamily: fonts.semibold }}>{workedOut ? 'Train again' : 'Start workout'}</Text>
-          <Icon name="arrow" size={18} color="#FFFFFF" strokeWidth={2.2} />
-        </Pressable>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/preferences')} hitSlop={8}>
-          <Text style={{ color: t.lavender, fontFamily: fonts.medium, fontSize: 14, textAlign: 'center' }}>Change length, goal or pace</Text>
-        </Pressable>
+        <View style={{ alignItems: 'center', gap: 14, marginTop: 6 }}>
+          <Button label={workedOut ? 'Train again' : 'Begin workout'} onPress={() => router.push('/workout')} />
+          <TextLink center label="Change length, goal or pace" onPress={() => router.push('/preferences')} />
+        </View>
       </View>
+
+      <Doors />
 
       <ProgrammeCard />
 
@@ -267,12 +277,12 @@ export default function Today() {
         <View style={{ gap: 8 }}>
           <Button
             kind={mood ? 'secondary' : 'primary'}
-            label={mood ? 'Mood logged today ✓' : 'Log mood, energy and focus'}
+            label={mood ? 'Mood logged today' : 'Log mood, energy and focus'}
             onPress={() => router.push('/mood')}
           />
           <Button
             kind={sleep ? 'secondary' : 'primary'}
-            label={sleep ? 'Sleep logged today ✓' : 'Log last night’s sleep'}
+            label={sleep ? 'Sleep logged today' : 'Log last night’s sleep'}
             onPress={() => router.push('/sleep')}
           />
         </View>
@@ -299,14 +309,8 @@ export default function Today() {
             </View>
           </View>
         ))}
-        <Link href="/rafi" style={{ color: t.lavender, fontFamily: fonts.medium, fontSize: 15 }}>
-          Your full brain health plan: the Rafi Programme
-        </Link>
+        <TextLink label="Your full brain health plan: the Rafi Programme" onPress={() => router.push('/rafi')} />
       </Card>
-
-      <Link href="/settings" style={{ color: t.lavender, fontFamily: fonts.medium, fontSize: 15, textAlign: 'center' }}>
-        Settings and privacy
-      </Link>
     </Screen>
   );
 }
