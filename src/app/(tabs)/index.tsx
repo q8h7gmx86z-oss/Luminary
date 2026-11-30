@@ -1,26 +1,23 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { AuraNote } from '@/aura/Aura';
 import { todayBrief } from '@/aura/script';
 import { GameBadge, NavyGlow } from '@/components/GameBadge';
-import { Icon } from '@/components/Icon';
+import { Icon, IconName } from '@/components/Icon';
 import { useCountUp } from '@/components/motion';
 import { networkLevels, SkillNetwork } from '@/components/SkillNetwork';
-import { ChampionshipsCard } from '@/training/ChampionshipsUI';
-import { LabToday } from '@/lab/WholeBrainCard';
-import { ProgrammeCard } from '@/real/ProgrammeCard';
-import { Body, Button, Card, Checkbox, DoorCard, Eyebrow, Heading, Italic, Overline, Screen, TextLink } from '@/components/ui';
+import { Button, DoorCard, Eyebrow, Heading, Italic, Overline, Screen } from '@/components/ui';
 import { GLYPH } from '@/components/chrome';
-import { HABITS } from '@/content/content';
-import { ResearchLink } from '@/components/Research';
+import { ARTICLES, HABITS } from '@/content/content';
 import { dayKey } from '@/lib/logic';
 import { useStore } from '@/lib/store';
 import { fonts, radii, type, useTheme } from '@/lib/theme';
 import { GAMES, SKILLS } from '@/training/catalog';
-import { ChallengesCard } from '@/training/ChallengesCard';
-import { GameId, MAX_LEVEL } from '@/training/engine';
+import { dayIndex, GameId, MAX_LEVEL, Skill } from '@/training/engine';
+import { skillSummaries } from '@/training/stats';
+import { todayInsight } from '@/training/todayInsight';
 import { forgivingStreak, GOAL_NAMES, weekOf } from '@/training/planner';
 import { MAX_SHARPNESS } from '@/training/sharpness';
 import { useSharpness } from '@/training/SharpnessCard';
@@ -102,8 +99,8 @@ function PerformancePanel() {
             <Text style={[type.number, { color: t.muted, fontSize: 15, fontFamily: fonts.body }]}>/ {MAX_SHARPNESS}</Text>
           </View>
           {gain > 0 ? (
-            <View style={{ alignSelf: 'flex-start', marginTop: 8, borderColor: t.accentLine, borderWidth: 1, borderRadius: 999, height: 26, paddingHorizontal: 10, justifyContent: 'center' }}>
-              <Text style={{ color: t.gold, fontFamily: fonts.medium, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' }}>+{gain} since baseline</Text>
+            <View style={{ alignSelf: 'flex-start', marginTop: 8, backgroundColor: t.goldSoft, borderRadius: 13, height: 26, paddingHorizontal: 10, justifyContent: 'center' }}>
+              <Text style={{ color: t.gold, fontFamily: fonts.semibold, fontSize: 12 }}>+{gain} since baseline</Text>
             </View>
           ) : null}
           <Text style={[type.caption, { color: t.muted, marginTop: 10, maxWidth: 220 }]}>
@@ -144,8 +141,8 @@ function WorkoutRow({ game, reason }: { game: GameId; reason: string }) {
         </View>
         <Text style={[type.overline, { color: t.gold, opacity: 0.9 }]}>{SKILLS[info.skill].name}</Text>
         <Text style={[type.caption, { color: t.muted }]}>{reason}</Text>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: t.hairline, marginTop: 6, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: t.silver, opacity: 0.85 }} />
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(241, 240, 250, 0.08)', marginTop: 6, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: info.accent, opacity: 0.85 }} />
         </View>
       </View>
     </View>
@@ -183,49 +180,64 @@ function TodayBrief({ plan }: { plan: ReturnType<typeof useTodayPlan> }) {
   );
 }
 
-const DOORS: { glyph: string; name: string; description: string; href: string }[] = [
-  { glyph: '△', name: 'Train', description: 'Every task, by skill or by feel.', href: '/train' },
-  { glyph: '○', name: 'Progress', description: 'Your results against your own baseline.', href: '/progress' },
-  { glyph: '✦', name: 'Focus', description: 'Tools for attention and getting started.', href: '/focus' },
-  { glyph: '∴', name: 'Learn', description: 'The science behind each exercise.', href: '/learn' },
-  { glyph: '✦', name: 'Championships', description: 'Adaptive events and a season to run.', href: '/championships' },
-  { glyph: '☾', name: 'The Rafi Programme', description: 'Long-term brain health, step by step.', href: '/rafi' },
-];
-
-/** Doors into the main sections: three across on wide screens, rows on narrow ones. */
-function Doors() {
-  const { width } = useWindowDimensions();
-  const narrow = width <= 560;
-  const perRow = narrow ? 1 : 3;
-  const rows: (typeof DOORS)[] = [];
-  for (let i = 0; i < DOORS.length; i += perRow) rows.push(DOORS.slice(i, i + perRow));
+/** One honest sentence about the person's own progress. */
+function InsightLine() {
+  const t = useTheme();
+  const { state } = useStore();
+  const summaries = skillSummaries(state.training.results, state.training.levels, (g) => GAMES[g].skill, Object.keys(SKILLS) as Skill[]);
+  const insight = todayInsight(summaries, (s) => SKILLS[s].name);
+  const colour = insight.skill ? SKILLS[insight.skill].color : t.lavender;
   return (
-    <View style={{ gap: 12 }}>
-      {rows.map((r, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
-          {r.map((d) => (
-            <DoorCard key={d.name} glyph={d.glyph} name={d.name} description={d.description} row={narrow} onPress={() => router.push(d.href as never)} />
-          ))}
+    <Pressable accessibilityRole="button" accessibilityLabel={`Your progress. ${insight.text}`} onPress={() => router.push('/progress')}>
+      {({ pressed }) => (
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, backgroundColor: t.surfaceRaised, opacity: pressed ? 0.9 : 1 }}>
+          <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colour }} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={[type.overline, { color: t.gold }]}>Your progress</Text>
+            <Text style={[type.body, { color: t.text }]}>{insight.text}</Text>
+          </View>
+          <Icon name="arrow" size={16} color={t.muted} />
         </View>
-      ))}
-    </View>
+      )}
+    </Pressable>
   );
 }
 
+/** A short read from the Brain Observatory, a different one each day. */
+function Discovery() {
+  const t = useTheme();
+  const a = ARTICLES[((dayIndex(dayKey()) % ARTICLES.length) + ARTICLES.length) % ARTICLES.length];
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`Today's discovery. ${a.title}`} onPress={() => router.push(`/article/${a.id}`)}>
+      {({ pressed }) => (
+        <View style={{ padding: 16, gap: 6, borderRadius: radii.card, borderWidth: 1, borderColor: t.cardLine, backgroundColor: t.brandCard, opacity: pressed ? 0.92 : 1 }}>
+          <Overline color={t.gold}>A discovery for today</Overline>
+          <Text style={[type.section, { color: t.text }]}>{a.title}</Text>
+          <Text style={[type.caption, { color: t.muted }]}>{a.summary}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <Text style={[type.link, { color: t.silver }]}>Explore the science</Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function Tool({ glyph, label, detail, onPress, row }: { glyph: string; label: string; detail: string; onPress: () => void; row: boolean }) {
+  return <DoorCard glyph={glyph} name={label} description={detail} onPress={onPress} row={row} />;
+}
+
 export default function Today() {
-  const { state, toggleHabit } = useStore();
+  const { state } = useStore();
   const t = useTheme();
   const today = dayKey();
-  const done = state.habits[today] ?? [];
-  const mood = state.moods[today];
-  const sleep = state.sleeps[today];
+  const habitsDone = (state.habits[today] ?? []).length;
+  const checkedIn = Boolean(state.moods[today]) && Boolean(state.sleeps[today]);
 
   const plan = useTodayPlan();
   const prefs = state.settings;
   const workedOut = state.training.workouts.includes(today);
-
-  const openSteps = state.tasks.flatMap((task) => task.steps.filter((s) => !s.done).map((s) => ({ task, s })));
-  const next = openSteps[0];
+  const narrow = useWindowDimensions().width <= 560;
 
   return (
     <Screen>
@@ -242,75 +254,38 @@ export default function Today() {
         </Italic>
       </View>
 
-      <PerformancePanel />
-
       <TodayBrief plan={plan} />
 
       <View style={{ gap: 12 }}>
-        <Heading>{workedOut ? `${GLYPH.star}  Train again  ${GLYPH.star}` : `${GLYPH.star}  Today’s workout  ${GLYPH.star}`}</Heading>
+        <Heading>{`${GLYPH.star}  ${workedOut ? 'Train again' : 'Today’s workout'}  ${GLYPH.star}`}</Heading>
         <Text style={[type.subtitle, { color: t.muted, textAlign: 'center' }]}>
-          {prefs.sessionMinutes} min · {GOAL_NAMES[prefs.goal]} · 1-minute breathing warm-up
+          {prefs.sessionMinutes} min · {GOAL_NAMES[prefs.goal]}
         </Text>
         <View style={{ gap: 8 }}>
           {plan.map((p) => (
             <WorkoutRow key={p.game} game={p.game} reason={p.reason} />
           ))}
         </View>
-        <View style={{ alignItems: 'center', gap: 14, marginTop: 6 }}>
+        <View style={{ alignItems: 'center', marginTop: 6 }}>
           <Button label={workedOut ? 'Train again' : 'Begin workout'} onPress={() => router.push('/workout')} />
-          <TextLink center label="Change length, goal or pace" onPress={() => router.push('/preferences')} />
         </View>
+        <Text style={[type.caption, { color: t.muted, textAlign: 'center' }]}>Starts with a one-minute breathing warm-up</Text>
       </View>
 
-      <Doors />
+      <PerformancePanel />
 
-      <ProgrammeCard />
+      <InsightLine />
 
-      <LabToday />
+      <Discovery />
 
-      <ChampionshipsCard />
-
-      <ChallengesCard />
-
-      <Card>
-        <Heading>Quick check-ins</Heading>
-        <View style={{ gap: 8 }}>
-          <Button
-            kind={mood ? 'secondary' : 'primary'}
-            label={mood ? 'Mood logged today' : 'Log mood, energy and focus'}
-            onPress={() => router.push('/mood')}
-          />
-          <Button
-            kind={sleep ? 'secondary' : 'primary'}
-            label={sleep ? 'Sleep logged today' : 'Log last night’s sleep'}
-            onPress={() => router.push('/sleep')}
-          />
+      <View style={{ gap: 10 }}>
+        <Heading>Tools for today</Heading>
+        <View style={{ flexDirection: narrow ? 'column' : 'row', gap: 12 }}>
+          <Tool glyph="○" label="Focus" detail="Timer, tasks and plans" row={narrow} onPress={() => router.push('/focus')} />
+          <Tool glyph="☾" label="Check in" detail={checkedIn ? 'Done today' : 'Sleep and mood'} row={narrow} onPress={() => router.push(state.sleeps[today] ? '/mood' : '/sleep')} />
+          <Tool glyph="✦" label="Habits" detail={`${habitsDone} of ${HABITS.length} today`} row={narrow} onPress={() => router.push('/habits')} />
         </View>
-      </Card>
-
-      {next ? (
-        <Card>
-          <Heading>Your next step</Heading>
-          <Body muted>{next.task.title}</Body>
-          <Body>{next.s.text}</Body>
-          <Button kind="secondary" label="Open Focus" onPress={() => router.push('/focus')} />
-        </Card>
-      ) : null}
-
-      <Card>
-        <Heading>Daily brain habits</Heading>
-        <Body muted>Your training outside the app. Each one is backed by the research below.</Body>
-        {HABITS.map((h) => (
-          <View key={h.id}>
-            <Checkbox checked={done.includes(h.id)} label={h.label} onPress={() => toggleHabit(h.id)} />
-            <Text style={[type.caption, { color: t.muted, marginLeft: 36 }]}>{h.why}</Text>
-            <View style={{ marginLeft: 36, marginTop: 4 }}>
-              <ResearchLink id={h.id} />
-            </View>
-          </View>
-        ))}
-        <TextLink label="Your full brain health plan: the Rafi Programme" onPress={() => router.push('/rafi')} />
-      </Card>
+      </View>
     </Screen>
   );
 }

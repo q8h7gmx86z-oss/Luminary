@@ -14,26 +14,28 @@ const LOGO = require('../../assets/logo/luminary-logo-512.png');
 /** The logo's display width, on web and phone. Never changed per screen. */
 export const LOGO_WIDTH = 170;
 
-export type TabGroup = 'today' | 'train' | 'progress' | 'focus' | 'learn';
+export type TabGroup = 'today' | 'train' | 'progress' | 'discover' | 'you';
 
 export const TABS: { group: TabGroup; label: string; href: string }[] = [
   { group: 'today', label: 'Today', href: '/' },
   { group: 'train', label: 'Train', href: '/train' },
   { group: 'progress', label: 'Progress', href: '/progress' },
-  { group: 'focus', label: 'Focus', href: '/focus' },
-  { group: 'learn', label: 'Learn', href: '/learn' },
+  { group: 'discover', label: 'Discover', href: '/discover' },
+  { group: 'you', label: 'You', href: '/you' },
 ];
 
 /** Inner screens: which tab stays lit, and the page title. */
 const ROUTES: Record<string, { group: TabGroup; title: string }> = {
-  settings: { group: 'today', title: 'Settings and privacy' },
-  preferences: { group: 'today', title: 'Training preferences' },
-  backup: { group: 'today', title: 'Backup and move' },
+  settings: { group: 'you', title: 'Settings and privacy' },
+  preferences: { group: 'you', title: 'Training preferences' },
+  backup: { group: 'you', title: 'Backup and move' },
+  focus: { group: 'today', title: 'Focus' },
+  habits: { group: 'today', title: 'Daily brain habits' },
   help: { group: 'today', title: 'Support services' },
-  plus: { group: 'today', title: 'Luminary Plus' },
+  plus: { group: 'you', title: 'Luminary Plus' },
   mood: { group: 'today', title: 'Mood check-in' },
   sleep: { group: 'today', title: 'Sleep' },
-  movement: { group: 'today', title: 'Movement' },
+  movement: { group: 'you', title: 'Movement' },
   aura: { group: 'today', title: 'Aura' },
   welcome: { group: 'today', title: '' },
   championships: { group: 'train', title: 'The Neural Championships' },
@@ -42,14 +44,14 @@ const ROUTES: Record<string, { group: TabGroup; title: string }> = {
   iq: { group: 'train', title: 'Reasoning Assessment' },
   stats: { group: 'progress', title: 'Game details' },
   benchmark: { group: 'progress', title: 'Benchmark' },
-  lab: { group: 'progress', title: 'Personal Lab' },
-  dump: { group: 'focus', title: 'Brain dump' },
-  rafi: { group: 'learn', title: 'The Rafi Programme' },
-  article: { group: 'learn', title: 'Learn' },
-  research: { group: 'learn', title: 'The evidence' },
-  courses: { group: 'learn', title: 'Memory courses' },
-  recall: { group: 'learn', title: 'Recall deck' },
-  programmes: { group: 'learn', title: 'Programmes' },
+  lab: { group: 'you', title: 'Personal Lab' },
+  dump: { group: 'today', title: 'Brain dump' },
+  rafi: { group: 'discover', title: 'The Rafi Programme' },
+  article: { group: 'discover', title: 'Learn' },
+  research: { group: 'discover', title: 'The evidence' },
+  courses: { group: 'discover', title: 'Memory courses' },
+  recall: { group: 'discover', title: 'Recall deck' },
+  programmes: { group: 'discover', title: 'Programmes' },
 };
 
 const SPECIFIC_TITLES: Record<string, string> = {
