@@ -12,6 +12,7 @@ import { GameResult } from '@/training/engine';
 import { useCue } from '@/training/feedback';
 import { AnswerButton, RoundOutcome } from '@/training/GameFrame';
 import { COMPONENTS } from '@/training/GameRunner';
+import { WorldContext } from '@/training/worlds/Art';
 import { LogicMatrix } from '@/training/games/LogicMatrix';
 
 type Done = { heat: Heat; medal: Medal };
@@ -66,7 +67,9 @@ export default function Heats() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
         <Stack.Screen options={{ headerShown: false }} />
-        <Game key={step} level={level} untimed={c.untimed} adaptive={STAIRCASE.includes(current) ? { target: c.target } : undefined} onQuit={() => setStage('results')} onFinish={(o: RoundOutcome) => finish(o, level)} />
+        <WorldContext.Provider value={ev.game === 'logic' ? null : ev.game}>
+          <Game key={step} level={level} untimed={c.untimed} adaptive={STAIRCASE.includes(current) ? { target: c.target } : undefined} onQuit={() => setStage('results')} onFinish={(o: RoundOutcome) => finish(o, level)} />
+        </WorldContext.Provider>
       </SafeAreaView>
     );
   }

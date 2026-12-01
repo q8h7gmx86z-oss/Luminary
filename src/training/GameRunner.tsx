@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { WorldContext } from './worlds/Art';
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -87,7 +88,8 @@ export function GameRunner({
 
   if (stage === 'play') {
     return (
-      <Game
+      <WorldContext.Provider value={id}>
+        <Game
         level={level}
         untimed={untimed}
         onQuit={onQuit}
@@ -99,6 +101,7 @@ export function GameRunner({
           setStage('result');
         }}
       />
+      </WorldContext.Provider>
     );
   }
 

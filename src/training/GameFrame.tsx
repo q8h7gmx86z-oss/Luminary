@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 import { preloadCues } from './feedback';
+import { WorldArt, WorldContext } from './worlds/Art';
 
 export type RoundOutcome = { score: number; accuracy: number; rtMs?: number; rtMedian?: number; rtSd?: number; metrics?: Record<string, number> };
 export type GameProps = {
@@ -37,9 +38,10 @@ export function GameFrame({
   children: React.ReactNode;
 }) {
   const t = useTheme();
+  const painted = React.useContext(WorldContext) !== null;
   return (
     <View style={[styles.wrap, { backgroundColor: t.bg }]}>
-      {backdrop}
+      {painted ? <WorldArt /> : backdrop}
       <View style={styles.top}>
         <AuraInGame />
         <View style={{ flex: 1 }}>
