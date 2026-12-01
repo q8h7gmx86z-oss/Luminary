@@ -24,8 +24,11 @@ export function GameFrame({
   progress,
   status,
   onQuit,
+  backdrop,
   children,
 }: {
+  /** A still background that gives the game its sense of place. */
+  backdrop?: React.ReactNode;
   title: string;
   level?: number;
   progress: number;
@@ -36,6 +39,7 @@ export function GameFrame({
   const t = useTheme();
   return (
     <View style={[styles.wrap, { backgroundColor: t.bg }]}>
+      {backdrop}
       <View style={styles.top}>
         <AuraInGame />
         <View style={{ flex: 1 }}>

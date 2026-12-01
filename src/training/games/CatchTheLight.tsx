@@ -10,6 +10,8 @@ import { AnswerButton, GameFrame, GameProps, useTap } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 import { useKeys } from '../useKeys';
 import { Beacon } from '../worlds/Beacon';
+import { Backdrop } from '../worlds/Backdrop';
+import { Burst } from '../worlds/Motion';
 
 type Stim = 'go' | 'nogo' | null;
 type Fb = 'hit' | 'miss' | 'false' | 'hold' | null;
@@ -30,6 +32,10 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
   const [trial, setTrial] = useState(0);
   const [fb, setFb] = useState<Fb>(null);
   useAnswerFeedback(fb, ['hit', 'hold']);
+  const [wins, setWins] = useState(0);
+  useEffect(() => {
+    if (fb === 'hit' || fb === 'hold') setWins((w) => w + 1);
+  }, [fb]);
 
   const s = useRef({
     hits: 0,
@@ -138,6 +144,7 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
   return (
     <GameFrame
       title="Catch the Light"
+      backdrop={<Backdrop kind="harbour" dim={calm} />}
       level={stairOn ? Math.round(stair.current.level) : level}
       progress={trial / p.trials}
       status={phase === 'play' ? `${trial + 1} of ${p.trials}${stairOn ? `  ·  ${Math.round(showNow)} ms` : ''}` : undefined}
@@ -179,6 +186,7 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
         style={{ width: 260, height: 260, borderRadius: 130 }}
       >
         <Beacon color={stim ? color : '#171D38'} lit={!!stim} stop={stim === 'nogo'} thinBar={p.lookalike && !colourAssist} glow={!calm} />
+        <Burst trigger={wins} color="#4FD1A5" size={260} off={calm} />
       </Pressable>
       {phase === 'ready' ? (
         <View style={{ flexDirection: 'row', width: '100%' }}>
