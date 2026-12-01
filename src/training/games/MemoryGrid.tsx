@@ -9,6 +9,8 @@ import { echoAnswer, echoParams } from '../newgames';
 import { AnswerButton, GameFrame, GameProps } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 
+const GOLD_SOFT = 'rgba(232,189,114,0.7)';
+
 type Phase = 'ready' | 'show' | 'input' | 'right' | 'wrong' | 'done';
 
 function makeSequence(span: number, cells: number): number[] {
@@ -26,6 +28,8 @@ export function MemoryGrid({ level, onFinish, onQuit, backwards = false }: GameP
   const calm = useStore().state.settings.visuals === 'minimal';
   const p = backwards ? echoParams(level) : gridParams(level);
   const cells = p.size * p.size;
+  /** Memory Grid glows violet; Echo, its mirror, glows a cooler periwinkle. */
+  const accent = backwards ? '#8F86FF' : '#9B7BFF';
 
   const [trial, setTrial] = useState(0);
   const [phase, setPhase] = useState<Phase>('ready');
@@ -73,7 +77,7 @@ export function MemoryGrid({ level, onFinish, onQuit, backwards = false }: GameP
         } else {
           play(trial + 1);
         }
-      }, 900),
+      }, ok ? 900 : 1700),
     );
   };
 
@@ -104,11 +108,11 @@ export function MemoryGrid({ level, onFinish, onQuit, backwards = false }: GameP
           : phase === 'right'
             ? 'Sequence correct.'
             : phase === 'wrong'
-              ? 'Sequence incorrect.'
+              ? 'Not quite. Here is the order it went in.'
               : '';
 
   const gap = 10;
-  const boardSize = 320;
+  const boardSize = 300;
   const tile = (boardSize - gap * (p.size - 1)) / p.size;
 
   return (
@@ -122,36 +126,62 @@ export function MemoryGrid({ level, onFinish, onQuit, backwards = false }: GameP
       <Text style={{ color: phase === 'wrong' ? t.help : phase === 'right' ? t.good : t.muted, fontSize: 17, fontWeight: '600', textAlign: 'center' }}>
         {message}
       </Text>
-      <View style={{ width: boardSize, height: boardSize, flexDirection: 'row', flexWrap: 'wrap', gap }}>
-        {Array.from({ length: cells }, (_, c) => {
-          const on = lit === c;
-          return (
-            <Pressable
-              key={c}
-              accessibilityRole="button"
-              accessibilityLabel={`Tile ${c + 1}`}
-              onPressIn={() => {
-                lastIn.current = Date.now();
-                tap(c);
-              }}
-              onPress={() => {
-                if (Date.now() - lastIn.current > 1000) tap(c);
-              }}
-              disabled={phase !== 'input'}
-              style={{
-                width: tile,
-                height: tile,
-                borderRadius: 16,
-                backgroundColor: on ? t.primary : t.surface,
-                borderWidth: 2,
-                borderColor: on ? t.primary : t.border,
-                shadowColor: t.primary,
-                shadowOpacity: on && !calm ? 0.6 : 0,
-                shadowRadius: on ? 16 : 0,
-              }}
-            />
-          );
-        })}
+      <View
+        style={{
+          padding: 14,
+          borderRadius: 26,
+          backgroundColor: '#10162E',
+          borderWidth: 1,
+          borderColor: phase === 'right' ? GOLD_SOFT : phase === 'wrong' ? 'rgba(255,138,128,0.5)' : 'rgba(169,149,255,0.22)',
+        }}
+      >
+        <View style={{ width: boardSize, height: boardSize, flexDirection: 'row', flexWrap: 'wrap', gap }}>
+          {Array.from({ length: cells }, (_, c) => {
+            const on = lit === c;
+            // After a miss, the correct order is shown on the board so you can see where it went.
+            const reveal = phase === 'wrong' ? seq.indexOf(c) : -1;
+            const solved = phase === 'right' && seq.includes(c);
+            return (
+              <Pressable
+                key={c}
+                accessibilityRole="button"
+                accessibilityLabel={`Tile ${c + 1}`}
+                onPressIn={() => {
+                  lastIn.current = Date.now();
+                  tap(c);
+                }}
+                onPress={() => {
+                  if (Date.now() - lastIn.current > 1000) tap(c);
+                }}
+                disabled={phase !== 'input'}
+                style={{
+                  width: tile,
+                  height: tile,
+                  borderRadius: 14,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: on ? accent : solved ? 'rgba(232,189,114,0.16)' : '#171D38',
+                  borderWidth: 1,
+                  borderColor: on ? accent : solved ? GOLD_SOFT : reveal >= 0 ? 'rgba(255,138,128,0.55)' : 'rgba(146,152,179,0.22)',
+                  shadowColor: accent,
+                  shadowOpacity: on && !calm ? 0.7 : 0,
+                  shadowRadius: on ? 18 : 0,
+                }}
+              >
+                {on ? <View style={{ width: tile * 0.34, height: tile * 0.34, borderRadius: tile, backgroundColor: '#F1F0FA', opacity: 0.9 }} /> : null}
+                {reveal >= 0 ? <Text style={{ color: '#F1F0FA', fontSize: Math.min(26, tile * 0.38), fontWeight: '800' }}>{reveal + 1}</Text> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+      {/* One pip per tile in the sequence, filling as you answer. */}
+      <View style={{ flexDirection: 'row', gap: 8, height: 12 }} accessibilityElementsHidden>
+        {phase === 'input' || phase === 'right' || phase === 'wrong'
+          ? seq.map((_, i) => (
+              <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i < taps.length ? accent : 'transparent', borderWidth: 1.5, borderColor: accent }} />
+            ))
+          : null}
       </View>
       {phase === 'ready' ? (
         <View style={{ flexDirection: 'row', width: '100%' }}>

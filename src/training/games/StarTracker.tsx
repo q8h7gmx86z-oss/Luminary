@@ -7,12 +7,12 @@ import { balancedAccuracy, mean, nbackParams, nbackSequence, defined, rtStats } 
 import { AnswerButton, GameFrame, GameProps } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 import { useKeys } from '../useKeys';
+import { NightSky } from '../worlds/NightSky';
 
 // Eight positions around a 3x3 board; the centre cell stays empty as a resting point for the eyes.
 const CELLS = [0, 1, 2, 3, 5, 6, 7, 8];
 type Fb = 'hit' | 'false' | 'miss' | null;
 
-const STAR = '#C9A227';
 
 /** Spatial n-back: tap Match when the star is where it was n steps ago. */
 export function StarTracker({ level, onFinish, onQuit, untimed }: GameProps & { onQuit?: () => void }) {
@@ -107,9 +107,6 @@ export function StarTracker({ level, onFinish, onQuit, untimed }: GameProps & { 
               : `Same place as ${back}?`;
   const msgColor = fb === 'hit' ? t.good : fb ? t.help : t.muted;
 
-  const gap = 10;
-  const board = 300;
-  const tile = (board - gap * 2) / 3;
   const total = p.trials + p.n;
 
   return (
@@ -121,28 +118,8 @@ export function StarTracker({ level, onFinish, onQuit, untimed }: GameProps & { 
       onQuit={onQuit}
     >
       <Text style={{ color: msgColor, fontSize: 17, fontWeight: '600', textAlign: 'center', minHeight: 48 }}>{message}</Text>
-      <View style={{ width: board, height: board, flexDirection: 'row', flexWrap: 'wrap', gap }} accessible accessibilityLabel={pos === null ? 'Board, empty' : `Star in position ${CELLS[pos] + 1}`}>
-        {Array.from({ length: 9 }, (_, c) => {
-          const on = pos !== null && CELLS[pos] === c;
-          const centre = c === 4;
-          return (
-            <View
-              key={c}
-              style={{
-                width: tile,
-                height: tile,
-                borderRadius: 18,
-                backgroundColor: centre ? 'transparent' : t.surface,
-                borderWidth: centre ? 0 : 2,
-                borderColor: on ? STAR : t.border,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {on ? <Text style={{ fontSize: 56, color: STAR, lineHeight: 66 }}>★</Text> : centre ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.border }} /> : null}
-            </View>
-          );
-        })}
+      <View accessible accessibilityLabel={pos === null ? 'Sky, empty' : `Star in position ${CELLS[pos] + 1}`}>
+        <NightSky cell={pos === null ? null : CELLS[pos]} tone={fb === 'hit' ? 'good' : fb ? 'bad' : 'idle'} />
       </View>
       <View style={{ flexDirection: 'row', width: '100%' }}>
         {phase === 'ready' ? <AnswerButton label="Start" onPress={start} /> : <AnswerButton label="Match" onPress={press} disabled={phase !== 'play' || warming} />}
