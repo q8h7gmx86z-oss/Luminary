@@ -1,22 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { useStore } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 import { balancedAccuracy, mean, nbackParams, nbackSequence, defined, rtStats } from '../engine';
 import { AnswerButton, GameFrame, GameProps } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 import { useKeys } from '../useKeys';
+import { NightSky } from '../worlds/NightSky';
+import { Backdrop } from '../worlds/Backdrop';
+import { Burst, Settle } from '../worlds/Motion';
 
 // Eight positions around a 3x3 board; the centre cell stays empty as a resting point for the eyes.
 const CELLS = [0, 1, 2, 3, 5, 6, 7, 8];
 type Fb = 'hit' | 'false' | 'miss' | null;
 
-const STAR = '#C9A227';
 
 /** Spatial n-back: tap Match when the star is where it was n steps ago. */
 export function StarTracker({ level, onFinish, onQuit, untimed }: GameProps & { onQuit?: () => void }) {
   const t = useTheme();
+  const calm = useStore().state.settings.visuals === 'minimal';
+  const [wins, setWins] = useState(0);
   const base = nbackParams(level);
   // Untimed mode slows the pace by half again.
   const p = untimed ? { ...base, showMs: Math.round(base.showMs * 1.3), isiMs: Math.round(base.isiMs * 1.5) } : base;
@@ -25,6 +30,9 @@ export function StarTracker({ level, onFinish, onQuit, untimed }: GameProps & { 
   const [idx, setIdx] = useState(0);
   const [fb, setFb] = useState<Fb>(null);
   useAnswerFeedback(fb, ['hit']);
+  useEffect(() => {
+    if (fb === 'hit') setWins((w) => w + 1);
+  }, [fb]);
 
   const s = useRef({ seq: [] as number[], i: -1, responded: false, shownAt: 0, hits: 0, fa: 0, cr: 0, targets: 0, rts: [] as number[] });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -107,42 +115,23 @@ export function StarTracker({ level, onFinish, onQuit, untimed }: GameProps & { 
               : `Same place as ${back}?`;
   const msgColor = fb === 'hit' ? t.good : fb ? t.help : t.muted;
 
-  const gap = 10;
-  const board = 300;
-  const tile = (board - gap * 2) / 3;
   const total = p.trials + p.n;
 
   return (
     <GameFrame
       title="Star Tracker"
+      backdrop={<Backdrop kind="sky" dim={calm} />}
       level={level}
       progress={phase === 'play' ? (idx + 1) / total : 0}
       status={`${p.n}-back`}
       onQuit={onQuit}
     >
       <Text style={{ color: msgColor, fontSize: 17, fontWeight: '600', textAlign: 'center', minHeight: 48 }}>{message}</Text>
-      <View style={{ width: board, height: board, flexDirection: 'row', flexWrap: 'wrap', gap }} accessible accessibilityLabel={pos === null ? 'Board, empty' : `Star in position ${CELLS[pos] + 1}`}>
-        {Array.from({ length: 9 }, (_, c) => {
-          const on = pos !== null && CELLS[pos] === c;
-          const centre = c === 4;
-          return (
-            <View
-              key={c}
-              style={{
-                width: tile,
-                height: tile,
-                borderRadius: 18,
-                backgroundColor: centre ? 'transparent' : t.surface,
-                borderWidth: centre ? 0 : 2,
-                borderColor: on ? STAR : t.border,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {on ? <Text style={{ fontSize: 56, color: STAR, lineHeight: 66 }}>★</Text> : centre ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.border }} /> : null}
-            </View>
-          );
-        })}
+      <View accessible accessibilityLabel={pos === null ? 'Sky, empty' : `Star in position ${CELLS[pos] + 1}`}>
+        <Settle trigger={`${idx}-${pos}`} off={calm}>
+          <NightSky cell={pos === null ? null : CELLS[pos]} tone={fb === 'hit' ? 'good' : fb ? 'bad' : 'idle'} />
+        </Settle>
+        <Burst trigger={wins} color="#E8BD72" size={300} off={calm} />
       </View>
       <View style={{ flexDirection: 'row', width: '100%' }}>
         {phase === 'ready' ? <AnswerButton label="Start" onPress={start} /> : <AnswerButton label="Match" onPress={press} disabled={phase !== 'play' || warming} />}

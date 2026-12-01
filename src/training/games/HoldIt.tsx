@@ -8,11 +8,11 @@ import { AnswerButton, GameFrame, GameProps } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 import { holdParams, nextSsd, ssrt } from '../newgames';
 import { useKeys } from '../useKeys';
+import { Gate } from '../worlds/Gate';
 
 type Dir = 'left' | 'right';
 type Fb = 'right' | 'wrong' | 'late' | 'held' | 'slip' | null;
 
-const GO = '#5DA8FF';
 const STOP = '#E2607A';
 
 /**
@@ -135,13 +135,12 @@ export function HoldIt({ level, onFinish, onQuit, untimed }: GameProps & { onQui
     later(() => trialAt(0), 500);
   };
 
-  const colour = red ? STOP : GO;
   return (
     <GameFrame title="Hold It" level={level} progress={phase === 'play' ? n / p.trials : 0} status={phase === 'play' ? `${n + 1} of ${p.trials}` : undefined} onQuit={onQuit}>
       {phase === 'ready' ? (
         <View style={{ gap: 12, maxWidth: 380 }}>
           <Text style={{ color: t.text, fontSize: 17, textAlign: 'center' }}>Tap the side the blue arrow points to, as fast as you can.</Text>
-          <Text style={{ color: STOP, fontSize: 17, fontWeight: '700', textAlign: 'center' }}>If it turns red, stop. Tap nothing.</Text>
+          <Text style={{ color: STOP, fontSize: 17, fontWeight: '700', textAlign: 'center' }}>If it turns into a red stop sign, stop. Tap nothing.</Text>
           <Text style={{ color: t.muted, textAlign: 'center' }}>Do not wait for red. The task adapts so that you stop about half the time. This is by design.</Text>
         </View>
       ) : (
@@ -150,9 +149,8 @@ export function HoldIt({ level, onFinish, onQuit, untimed }: GameProps & { onQui
             accessible
             accessibilityLiveRegion="assertive"
             accessibilityLabel={dir ? `${red ? 'Red, stop.' : 'Go'} ${dir}` : 'Get ready'}
-            style={{ width: 200, height: 200, borderRadius: 100, borderWidth: 2, borderColor: dir ? colour : t.border, backgroundColor: dir ? `${colour}1F` : t.surface, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text style={{ color: dir ? colour : t.muted, fontSize: dir ? 120 : 40, fontWeight: '800', lineHeight: dir ? 140 : 48 }}>{dir === 'left' ? '←' : dir === 'right' ? '→' : '+'}</Text>
+            <Gate dir={dir} stop={red} />
           </View>
           <Text style={{ height: 22, fontWeight: '700', color: fb === 'right' || fb === 'held' ? t.good : t.help }}>
             {fb === 'right' ? 'Correct' : fb === 'held' ? 'Stop held' : fb === 'slip' ? 'Stop signal missed' : fb === 'wrong' ? 'Incorrect direction' : fb === 'late' ? 'Time elapsed' : ''}

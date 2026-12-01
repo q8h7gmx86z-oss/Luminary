@@ -9,6 +9,9 @@ import { catchParams, goNoGoAccuracy, mean, defined, rtStats } from '../engine';
 import { AnswerButton, GameFrame, GameProps, useTap } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 import { useKeys } from '../useKeys';
+import { Beacon } from '../worlds/Beacon';
+import { Backdrop } from '../worlds/Backdrop';
+import { Burst } from '../worlds/Motion';
 
 type Stim = 'go' | 'nogo' | null;
 type Fb = 'hit' | 'miss' | 'false' | 'hold' | null;
@@ -29,6 +32,10 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
   const [trial, setTrial] = useState(0);
   const [fb, setFb] = useState<Fb>(null);
   useAnswerFeedback(fb, ['hit', 'hold']);
+  const [wins, setWins] = useState(0);
+  useEffect(() => {
+    if (fb === 'hit' || fb === 'hold') setWins((w) => w + 1);
+  }, [fb]);
 
   const s = useRef({
     hits: 0,
@@ -120,7 +127,7 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
   };
 
   // At higher levels the "stop" light is a closer match to the "go" light.
-  // Colour support uses blue and vermillion, which stay apart with colour blindness, and marks the stop light.
+  // Colour support uses blue and vermillion, which stay apart with colour blindness. The stop light always carries a bar.
   const goColor = colourAssist ? '#0072B2' : '#3D7BFF';
   const noGoColor = colourAssist ? '#D55E00' : p.lookalike ? '#8A4DE0' : '#E5484D';
   const color = stim === 'go' ? goColor : stim === 'nogo' ? noGoColor : t.soft;
@@ -137,6 +144,7 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
   return (
     <GameFrame
       title="Catch the Light"
+      backdrop={<Backdrop kind="harbour" dim={calm} />}
       level={stairOn ? Math.round(stair.current.level) : level}
       progress={trial / p.trials}
       status={phase === 'play' ? `${trial + 1} of ${p.trials}${stairOn ? `  ·  ${Math.round(showNow)} ms` : ''}` : undefined}
@@ -160,7 +168,7 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
                   justifyContent: 'center',
                 }}
               >
-                {colourAssist ? <StopBar size={64} /> : null}
+                <StopBar size={64} />
               </View>
               <Text style={{ color: t.text, fontWeight: '700' }}>Don't tap</Text>
             </View>
@@ -175,21 +183,10 @@ export function CatchTheLight({ level, onFinish, onQuit, untimed, adaptive }: Ga
         accessibilityLabel={stim === 'go' ? 'Blue light, tap now' : stim === 'nogo' ? 'Stop light, do not tap' : 'Waiting for a light'}
         {...pressTap}
         disabled={phase !== 'play'}
-        style={{
-          width: 240,
-          height: 240,
-          borderRadius: 120,
-          backgroundColor: color,
-          borderWidth: 6,
-          borderColor: stim ? color : t.border,
-          shadowColor: color,
-          shadowOpacity: stim && !calm ? 0.7 : 0,
-          shadowRadius: 30,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={{ width: 260, height: 260, borderRadius: 130 }}
       >
-        {colourAssist && stim === 'nogo' ? <StopBar size={240} /> : null}
+        <Beacon color={stim ? color : '#171D38'} lit={!!stim} stop={stim === 'nogo'} thinBar={p.lookalike && !colourAssist} glow={!calm} />
+        <Burst trigger={wins} color="#4FD1A5" size={260} off={calm} />
       </Pressable>
       {phase === 'ready' ? (
         <View style={{ flexDirection: 'row', width: '100%' }}>
