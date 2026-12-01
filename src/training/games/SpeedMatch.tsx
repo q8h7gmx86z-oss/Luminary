@@ -8,19 +8,8 @@ import { rtStats, speedParams } from '../engine';
 import { AnswerButton, GameFrame, GameProps } from '../GameFrame';
 import { useAnswerFeedback } from '../feedback';
 import { useKeys } from '../useKeys';
+import { SignalLens, SPEED_SYMBOLS } from '../worlds/SpeedWorld';
 
-const SYMBOLS = [
-  { glyph: '●', color: '#4B5FD6' },
-  { glyph: '▲', color: '#D9822B' },
-  { glyph: '■', color: '#1F9D8B' },
-  { glyph: '★', color: '#C9A227' },
-  { glyph: '◆', color: '#7A5AE0' },
-  { glyph: '✚', color: '#D64B6A' },
-  { glyph: '▲', color: '#4B5FD6' },
-  { glyph: '●', color: '#1F9D8B' },
-  { glyph: '◆', color: '#D9822B' },
-  { glyph: '■', color: '#7A5AE0' },
-];
 
 /** Untimed mode ends after a set number of answers instead of after 45 seconds. */
 const UNTIMED_TRIALS = 30;
@@ -35,7 +24,7 @@ export function SpeedMatch({ level, onFinish, onQuit, untimed, adaptive }: GameP
   const stair = useRef(makeStair(level, adaptive?.target ?? 0.85));
   const windowMs = () => (stairOn ? speedParams(stair.current.level).deadlineMs : p.deadlineMs);
   const trialDeadline = useRef(p.deadlineMs);
-  const pool = SYMBOLS.slice(0, p.symbolCount);
+  const pool = SPEED_SYMBOLS.slice(0, p.symbolCount);
 
   const [prev, setPrev] = useState<number | null>(null);
   const [current, setCurrent] = useState(() => Math.floor(Math.random() * pool.length));
@@ -130,6 +119,14 @@ export function SpeedMatch({ level, onFinish, onQuit, untimed, adaptive }: GameP
     return () => clearInterval(id);
   }, [phase]);
 
+  // Redraw the response-window ring while a symbol is up.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (phase !== 'play' || untimed) return;
+    const id = setInterval(() => setTick((n) => n + 1), 50);
+    return () => clearInterval(id);
+  }, [phase, untimed]);
+
   useEffect(() => () => {
     if (deadline.current) clearTimeout(deadline.current);
   }, []);
@@ -147,8 +144,8 @@ export function SpeedMatch({ level, onFinish, onQuit, untimed, adaptive }: GameP
     nextTrial(current);
   };
 
-  const sym = pool[current];
-  const ring = feedback === 'right' ? t.good : feedback === 'wrong' || feedback === 'late' ? t.help : t.border;
+  const windowLeft =
+    phase === 'play' && !untimed && !feedback ? 1 - (Date.now() - shownAt.current) / trialDeadline.current : undefined;
 
   return (
     <GameFrame
@@ -161,22 +158,7 @@ export function SpeedMatch({ level, onFinish, onQuit, untimed, adaptive }: GameP
       <Text style={{ color: t.muted, fontSize: 16, textAlign: 'center' }}>
         {phase === 'memorise' ? 'Remember this symbol.' : 'Same as the one before?'}
       </Text>
-      <View
-        style={{
-          width: 200,
-          height: 200,
-          borderRadius: 28,
-          borderWidth: 4,
-          borderColor: ring,
-          backgroundColor: t.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-        accessible
-        accessibilityLabel={`Symbol ${sym.glyph}`}
-      >
-        <Text style={{ fontSize: 110, color: sym.color, lineHeight: 130 }}>{sym.glyph}</Text>
-      </View>
+      <SignalLens symbol={current} window={phase === 'memorise' ? undefined : windowLeft} state={feedback === 'right' ? 'right' : feedback ? 'wrong' : 'idle'} />
       <Text style={{ height: 22, fontWeight: '700', color: feedback === 'right' ? t.good : t.help }}>
         {feedback === 'right' ? 'Correct' : feedback === 'wrong' ? 'Incorrect' : feedback === 'late' ? 'Time elapsed' : ''}
       </Text>
