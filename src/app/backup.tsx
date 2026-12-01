@@ -170,7 +170,7 @@ export default function Backup() {
               autoCapitalize="none"
               autoComplete="new-password"
             />
-            {makeErr ? <Text style={{ color: t.help, fontWeight: '700' }}>{makeErr}</Text> : null}
+            {makeErr ? <Text style={{ color: t.help, fontFamily: 'Inter_500Medium' }}>{makeErr}</Text> : null}
             <Button label={busy ? 'Locking your backup…' : 'Create encrypted backup'} onPress={make} disabled={busy} />
           </>
         )}
@@ -230,7 +230,7 @@ export default function Backup() {
               style={{ minHeight: 80, textAlignVertical: 'top' }}
             />
             <Field label="Passphrase" value={rpass} onChangeText={setRpass} secureTextEntry autoCapitalize="none" />
-            {restoreErr ? <Text style={{ color: t.help, fontWeight: '700' }}>{restoreErr}</Text> : null}
+            {restoreErr ? <Text style={{ color: t.help, fontFamily: 'Inter_500Medium' }}>{restoreErr}</Text> : null}
             <Button label={busy ? 'Unlocking…' : 'Unlock backup'} onPress={unlock} disabled={busy || !text.trim() || !rpass} />
           </>
         )}

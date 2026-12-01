@@ -103,7 +103,7 @@ export function Breathing({ onFinish, onQuit }: { onFinish: () => void; onQuit?:
             width: 150,
             height: 150,
             borderRadius: 75,
-            backgroundColor: t.primary,
+            backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold,
             opacity: 0.9,
             transform: [{ scale: reduceMotion ? 1 : scale }],
           }}
@@ -112,9 +112,9 @@ export function Breathing({ onFinish, onQuit }: { onFinish: () => void; onQuit?:
           accessibilityLiveRegion="polite"
           style={{
             position: 'absolute',
-            color: '#FFFFFF',
+            color: t.gold,
             fontSize: 20,
-            fontWeight: '700',
+            fontFamily: 'Inter_500Medium',
           }}
         >
           {label}

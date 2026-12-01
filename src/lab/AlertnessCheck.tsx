@@ -119,13 +119,13 @@ export function AlertnessCheck({ onDone }: { onDone: (r: CheckResult | undefined
         {...tapIn(() => respondRef.current())}
         style={{ width: '100%', maxWidth: 380, height: 220, borderRadius: 24, borderWidth: 1, borderColor: lit ? t.gold : t.border, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Text style={{ color: lit ? t.gold : t.muted, fontSize: 56, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{lit ? count : shown !== null ? shown : ''}</Text>
+        <Text style={{ color: lit ? t.gold : t.muted, fontSize: 56, fontFamily: 'Inter_500Medium', fontVariant: ['tabular-nums'] }}>{lit ? count : shown !== null ? shown : ''}</Text>
         {!lit && shown !== null ? <Text style={{ color: t.muted, fontSize: 13 }}>milliseconds</Text> : null}
       </Pressable>
       <Text style={{ color: t.help, height: 20 }}>{note}</Text>
       {!running ? (
-        <Pressable accessibilityRole="button" onPress={start} style={({ pressed }) => ({ backgroundColor: t.primary, borderRadius: 999, paddingHorizontal: 28, paddingVertical: 14, opacity: pressed ? 0.9 : 1 })}>
-          <Text style={{ color: t.primaryText, fontWeight: '700', fontSize: 16 }}>Begin two minutes</Text>
+        <Pressable accessibilityRole="button" onPress={start} style={({ pressed }) => ({ backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold, borderRadius: 999, paddingHorizontal: 28, paddingVertical: 14, opacity: pressed ? 0.9 : 1 })}>
+          <Text style={{ color: t.gold, fontFamily: 'Inter_500Medium', fontSize: 16 }}>Begin two minutes</Text>
         </Pressable>
       ) : null}
     </View>

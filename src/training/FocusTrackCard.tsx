@@ -18,7 +18,7 @@ export function FocusTrackCard() {
   const games = focusGames(dayKey(), AVAILABLE);
   return (
     <Card style={{ borderColor: SKILLS.attention.color, borderWidth: 2 }}>
-      <Text style={{ color: SKILLS.attention.color, fontWeight: '800', letterSpacing: 0.6, fontSize: 13 }}>FOCUS SESSION</Text>
+      <Text style={{ color: SKILLS.attention.color, fontFamily: 'Inter_500Medium', letterSpacing: 0.6, fontSize: 13 }}>FOCUS SESSION</Text>
       <Heading>Warm up your attention</Heading>
       <Body muted>Three attention and memory drills before work that needs your full focus. Short rounds, and you can stop at any point.</Body>
       <View style={{ gap: 10 }}>
@@ -26,14 +26,14 @@ export function FocusTrackCard() {
           <View key={g} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <GameBadge game={g} size={34} />
             <Text style={{ color: t.text, fontSize: 15, flex: 1 }}>
-              <Text style={{ fontWeight: '700' }}>{GAMES[g].name}</Text> · {SKILLS[GAMES[g].skill].name}
+              <Text style={{ fontFamily: 'Inter_500Medium' }}>{GAMES[g].name}</Text> · {SKILLS[GAMES[g].skill].name}
             </Text>
           </View>
         ))}
       </View>
       <Button label="Start focus session" onPress={() => router.push('/workout?track=focus')} />
       <Pressable accessibilityRole="button" onPress={() => setMore(!more)} hitSlop={8}>
-        <Text style={{ color: t.primary, fontWeight: '700' }}>{more ? 'Hide the research' : 'What does the research say?'}</Text>
+        <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium' }}>{more ? 'Hide the research' : 'What does the research say?'}</Text>
       </Pressable>
       {more ? (
         <View style={{ gap: 8 }}>

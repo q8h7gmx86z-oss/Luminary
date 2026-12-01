@@ -37,7 +37,7 @@ export default function ResearchHub() {
   const t = useTheme();
   const paperCount = Object.keys(PAPERS).length;
   return (
-    <Screen>
+    <Screen title="">
       <Stack.Screen options={{ title: 'The evidence' }} />
       <View style={{ gap: 6 }}>
         <Overline color={t.lavender}>The evidence</Overline>

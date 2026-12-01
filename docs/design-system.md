@@ -1,83 +1,51 @@
-# Luminary design system: the cognitive performance studio
+# Luminary design system
 
-Status: proposal, awaiting Sandra's approval (25 November 2026).
+Luminary shares its design language with Sandra's other apps (understated luxury, champagne gold,
+moon-ivory text, serif reading type, fine hairlines, a soft glow behind the page) and keeps its own
+identity: its own name, its own logo (her navy and gold artwork, never recoloured or redrawn), Aura's
+orb exactly as it is, and a deep navy night in place of plum.
 
-Luminary should feel like a premium cognitive performance studio: intelligent, confident,
-scientific, modern and encouraging. It is not a wellness app and not a children's brain game.
-Premium means knowing what not to illuminate.
+Everything lives in one module, `src/lib/theme.ts`, read by web and native alike.
 
-## Audit of the current design (before)
-
-- **Colour:** 37 different hard-coded hex colours across 19 files, plus two theme sets. Navy, blue,
-  purple, gold and four skill colours all compete for attention on the same screens.
-- **Shape:** 10 different corner radii (3 to 22) and two border weights.
-- **Type:** 13 font sizes with no scale, all in the system font. Metrics use proportional numerals,
-  so scores jump in width as they change.
-- **Reusable already:** `Screen`, `Card`, `Button`, `Field`, `ScalePicker`, `Checkbox` (components/ui),
-  `Icon` and `GameBadge` (line icons and game tiles), `BrainMap` (a neural network drawn on a
-  brain outline, the natural seed for the signature visual), `Metric`, `SharpnessCard`.
-- **Light theme:** the default background (#F6F5F2) is too bright for Sandra. The app will become
-  dark-first, with a proper light mode designed later (not an inverted dark theme).
-
-## Tokens
+## Colour tokens (dark only)
 
 | Token | Hex | Use |
-| --- | --- | --- |
-| Midnight | #0B1020 | App background |
-| Deep Navy | #171D38 | Panels and cards |
-| Electric Violet | #7561E8 | Primary actions and interaction |
-| Soft Lavender | #A995FF | Secondary accents, active navigation |
-| Warm Gold | #E8BD72 | Achievements and milestones only |
-| Focus Teal | #2DB6A3 | Attention and focus elements |
-| Cloud White | #F1F0FA | Primary text |
-| Muted Slate | #9298B3 | Secondary text and labels |
-| Line | Cloud White at 8% | Fine 1px borders |
+|---|---|---|
+| background | #08102E | page; matches the edge of the logo artwork |
+| backgroundDeep | #050A1E | deepest wells |
+| surfaceRaised | #111A3C | cards, raised panels |
+| glow | #141B44 | radial glow behind the top of the page (matches the top of the logo) |
+| brand | #2A3A80 | navy, used translucent: door cards 22%, selected chips 35%, hover 38% |
+| gold | #E5C787 | titles, active tabs, buttons, key values |
+| goldDeep | #C4A66A | pressed or secondary gold |
+| silver | #A8B8D0 | links, data, lines |
+| text | #F3EFE8 | body text |
+| textSoft | #CFC8BC | secondary text, italic lines |
+| textMuted | #8F95A6 | labels, hints, dates |
+| rose | #C07A8C | delete, warnings |
 
-Task accents (each game keeps one, used only on that game's icon, bars and glow):
-
-| Task | Skill | Accent |
-| --- | --- | --- |
-| Speed Match | Processing speed | Electric blue #4F8CFF |
-| Memory Grid | Working memory | Violet #9B7BFF |
-| Star Tracker | Working memory | Indigo #6672FF |
-| Catch the Light | Attention control | Teal #2DB6A3 |
-| Colour Clash | Attention control | Coral #FF7D6B |
-| Switch It | Flexibility | Amber #F2A65A (kept distinct from achievement gold) |
+Derived: surface white 3.5%, hairline white 8%, accentSoft gold 10%, accentLine gold 28%, dividers gold 10–16%, card borders gold 22%.
 
 ## Type
 
-- **Display:** Sora, semibold, tight letter spacing. Headings and big numbers.
-- **Body:** Inter. Everything else.
-- **Metrics:** tabular numerals everywhere a number can change.
-- **Scale:** 11 overline (caps, tracked), 12.5 caption, 15 body, 17 section heading,
-  24 screen title, 52 hero metric. Nothing else.
-- Fonts ship inside the app, so it works offline.
+Cormorant Garamond for headings and reading text; Inter 400/500 for small capitals, labels, tabs,
+buttons, inputs and hints. Scale in `type` (page title, eyebrow, subtitle, section header, label,
+body, reading, italic, hint, value). Lining numerals everywhere, tabular for figures.
 
-## Shape, depth and motion
+## Layout and chrome
 
-- Corners: 12 small controls, 16 rows, 22 panels.
-- Spacing on a 4-point grid. Screen gutter 20.
-- Depth comes from one fine border and a subtle top-lit gradient, not heavy shadows.
-- Motion is subtle and never constant: scores count up, bars fill, the network brightens once on
-  open. Reduced motion turns all of it off.
+`src/components/chrome.tsx`: the glow (`Backdrop`), the top bar (logo centred at 170px as the home
+button, one row of five tabs, gold hairline), back link and `✦ TITLE ✦` on inner pages, and the footer.
+Each tab stays lit across its group of inner screens (`ROUTES`). One centred column, max 700px;
+narrow 460, reading 640, wide 980. Radii: 4 buttons, 6 inputs, 8 panels, 10 cards, 999 chips.
 
-## Components
+## Components (`src/components/ui.tsx`)
 
-- **Panel:** Deep Navy gradient, 1px line border, radius 22.
-- **Primary button:** Electric Violet, radius 14, 52 high, soft violet glow.
-- **Chip:** 26 high. Gold for achievements, teal for focus, outline for filters.
-- **Skill icon:** accent at 12% fill with a 1px accent border and accent line icon (replaces the
-  bright gradient squares).
-- **Game row and game card:** icon, name, skill in its accent, level and a thin progress bar.
-- **Tab bar:** five destinations, a glowing lavender indicator above the active tab.
-- **Skill network:** one region per task (twelve) of connected points, brightness from measured
-  performance. Always captioned as a map of results in Luminary, not brain activity.
+Screen, Button (gold outline; `secondary` smaller; `help` in rose), TextLink, Field, Chip, Panel,
+Card, InfoCard, DoorCard, Heading, Eyebrow, Italic, Hint, Checkbox, ScalePicker, PremiumTag, Divider,
+FadeIn (fade and rise 10px over 0.7s; off under reduced motion).
 
-## Rollout order
+## Voice
 
-1. Tokens, fonts and core components, then the Today screen.
-2. Train, then Progress with the skill network.
-3. Results, Focus, Learn.
-4. Accessibility settings: reduced motion, larger text, high contrast, lower stimulation.
-
-No games, data, scoring logic or progress history are removed at any step.
+Calm, assured full sentences. Not chummy (no exclamation marks, emoji or slang), not cold. Greetings
+are simple ("Good evening.") followed by one specific, useful line. Show where figures come from.

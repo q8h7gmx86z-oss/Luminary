@@ -127,7 +127,7 @@ export function AnswerButton({
         },
       ]}
     >
-      <Text style={{ color: tone === 'primary' ? t.primaryText : t.text, fontSize: 20, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: tone === 'primary' ? t.primaryText : t.text, fontSize: 20, fontFamily: 'Inter_500Medium' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -135,7 +135,7 @@ export function AnswerButton({
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontSize: 20, fontWeight: '700' },
+  title: { fontSize: 20, fontFamily: 'Inter_500Medium' },
   quit: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, width: '100%', maxWidth: 560, alignSelf: 'center' },

@@ -34,7 +34,7 @@ export default function RafiFactor() {
 
   return (
     <Screen>
-      <Text style={{ color: t.muted, fontWeight: '800', letterSpacing: 1, fontSize: 12 }}>
+      <Text style={{ color: t.muted, fontFamily: 'Inter_500Medium', letterSpacing: 1, fontSize: 12 }}>
         {STAGES[f.stage].name.toUpperCase()} · {f.share}% OF CASES WORLDWIDE
       </Text>
       <Title>{f.action}</Title>
@@ -60,7 +60,7 @@ export default function RafiFactor() {
         <Heading>What to do</Heading>
         {f.steps.map((s, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
-            <Text style={{ color: t.primary, fontWeight: '900', fontSize: 16, width: 20 }}>{i + 1}</Text>
+            <Text style={{ color: t.primary, fontFamily: 'CormorantGaramond_600SemiBold', fontSize: 16, width: 20 }}>{i + 1}</Text>
             <Text style={{ color: t.text, fontSize: 16, lineHeight: 23, flex: 1 }}>{s}</Text>
           </View>
         ))}
@@ -124,7 +124,7 @@ export default function RafiFactor() {
             }}
           >
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ color: t.muted, fontSize: 12, fontWeight: '700' }}>{fmtDate(l.at)}</Text>
+              <Text style={{ color: t.muted, fontSize: 12, fontFamily: 'Inter_500Medium' }}>{fmtDate(l.at)}</Text>
               <Text style={{ color: t.text, fontSize: 15 }}>{l.text}</Text>
             </View>
             <Pressable

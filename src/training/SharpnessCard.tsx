@@ -35,16 +35,16 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
     <View style={{ backgroundColor: NAVY, borderRadius: 22, padding: 18, gap: 12, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <View>
-          <Text style={{ color: GOLD, fontWeight: '800', letterSpacing: 1, fontSize: 12 }}>BRAIN SHARPNESS</Text>
+          <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', letterSpacing: 1, fontSize: 12 }}>BRAIN SHARPNESS</Text>
           {empty ? (
             <View style={{ gap: 2, paddingTop: 4 }}>
-              <Text style={{ color: '#FFFFFF', fontSize: compact ? 26 : 32, fontWeight: '900' }}>Not yet measured</Text>
+              <Text style={{ color: '#F3EFE8', fontSize: compact ? 26 : 32, fontFamily: 'CormorantGaramond_600SemiBold' }}>Not yet measured</Text>
               <Text style={{ color: '#D7DCF5', fontSize: 14 }}>Your first workout sets your baseline.</Text>
             </View>
           ) : (
-            <Text style={{ color: '#FFFFFF', fontSize: compact ? 40 : 52, fontWeight: '900', fontVariant: ['tabular-nums'] }}>
+            <Text style={{ color: '#F3EFE8', fontSize: compact ? 40 : 52, fontFamily: 'CormorantGaramond_600SemiBold', fontVariant: ['tabular-nums'] }}>
               {now.total}
-              <Text style={{ color: '#8C97C9', fontSize: 16, fontWeight: '700' }}> / {MAX_SHARPNESS}</Text>
+              <Text style={{ color: '#8C97C9', fontSize: 16, fontFamily: 'Inter_500Medium' }}> / {MAX_SHARPNESS}</Text>
             </Text>
           )}
         </View>
@@ -58,7 +58,7 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
               marginBottom: 10,
             }}
           >
-            <Text style={{ color: GOLD, fontWeight: '800' }}>+{gain} since day one</Text>
+            <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium' }}>+{gain} since day one</Text>
           </View>
         ) : null}
       </View>
@@ -70,7 +70,7 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexBasis: '46%', flexGrow: 1 }}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: GLOW[s] }} />
             <Text style={{ color: '#D7DCF5', fontSize: 13, flex: 1 }}>{SKILLS[s].name}</Text>
-            <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13, fontVariant: ['tabular-nums'] }}>
+            <Text style={{ color: '#F3EFE8', fontFamily: 'Inter_500Medium', fontSize: 13, fontVariant: ['tabular-nums'] }}>
               {measured.has(s) ? Math.round((now.bySkill[s] * MAX_SHARPNESS) / SKILL_LIST.length) : '–'}
             </Text>
           </View>
@@ -78,7 +78,7 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
       </View>
       {!compact && history.length > 1 ? (
         <View style={{ gap: 6 }}>
-          <Text style={{ color: '#8C97C9', fontSize: 12, fontWeight: '700' }}>SCORE BY DAY</Text>
+          <Text style={{ color: '#8C97C9', fontSize: 12, fontFamily: 'Inter_500Medium' }}>SCORE BY DAY</Text>
           <Spark values={history.map((h) => h.value)} color={GOLD} label="Brain sharpness by day" />
         </View>
       ) : null}
@@ -91,7 +91,7 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
       </Text>
       {!compact ? (
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} hitSlop={6}>
-          <Text style={{ color: GOLD, fontWeight: '800', fontSize: 14 }}>
+          <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', fontSize: 14 }}>
             {open ? 'Hide how this score is built ▲' : 'How this score is built ▼'}
           </Text>
         </Pressable>
@@ -130,8 +130,8 @@ function Breakdown({ measured, bySkill }: { measured: Set<Skill>; bySkill: Recor
           <View key={s} style={{ gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: GLOW[s] }} />
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14, flex: 1 }}>{SKILLS[s].name}</Text>
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14, fontVariant: ['tabular-nums'] }}>
+              <Text style={{ color: '#F3EFE8', fontFamily: 'Inter_500Medium', fontSize: 14, flex: 1 }}>{SKILLS[s].name}</Text>
+              <Text style={{ color: '#F3EFE8', fontFamily: 'Inter_500Medium', fontSize: 14, fontVariant: ['tabular-nums'] }}>
                 {measured.has(s) ? `${Math.round(bySkill[s] * per)} / ${per}` : 'Not yet measured'}
               </Text>
             </View>

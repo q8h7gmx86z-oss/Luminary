@@ -22,7 +22,7 @@ export function StatusPill({ status }: { status: Status }) {
   const fg = status === 'todo' ? t.text : status === 'working' ? NAVY : '#FFFFFF';
   return (
     <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-      <Text style={{ color: fg, fontWeight: '800', fontSize: 12 }}>{STATUS[status].short}</Text>
+      <Text style={{ color: fg, fontFamily: 'Inter_500Medium', fontSize: 12 }}>{STATUS[status].short}</Text>
     </View>
   );
 }
@@ -39,8 +39,8 @@ export default function RafiProgramme() {
   return (
     <Screen>
       <View style={{ backgroundColor: NAVY, borderRadius: 22, padding: 22, gap: 10 }}>
-        <Text style={{ color: GOLD, fontWeight: '800', letterSpacing: 1, fontSize: 12 }}>THE RAFI PROGRAMME</Text>
-        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900' }}>Protect your brain for life</Text>
+        <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', letterSpacing: 1, fontSize: 12 }}>THE RAFI PROGRAMME</Text>
+        <Text style={{ color: '#F3EFE8', fontSize: 28, fontFamily: 'CormorantGaramond_600SemiBold' }}>Protect your brain for life</Text>
         <Text style={{ color: '#D7DCF5', fontSize: 16, lineHeight: 23 }}>
           The 2024 Lancet Commission found 14 things that can be changed, linked between them to about 45% of dementia cases worldwide. This
           is your action plan for every one.
@@ -87,14 +87,14 @@ export default function RafiProgramme() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: t.bg }}
               >
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ color: t.text, fontWeight: '800', fontSize: 16 }}>{f.action}</Text>
+                  <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>{f.action}</Text>
                   <Text style={{ color: t.muted, fontSize: 13 }}>
                     {f.factor} · {f.share}% of cases worldwide
                     {r.log.length ? ` · ${r.log.length} note${r.log.length === 1 ? '' : 's'}` : ''}
                   </Text>
                 </View>
                 <StatusPill status={r.status} />
-                <Text style={{ color: t.primary, fontWeight: '800', fontSize: 18 }}>›</Text>
+                <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 18 }}>›</Text>
               </Pressable>
             );
           })}
@@ -115,7 +115,7 @@ export default function RafiProgramme() {
         <Heading>The science</Heading>
         {READS.map((r) => (
           <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/article/${r.id}`)} hitSlop={6}>
-            <Text style={{ color: t.primary, fontWeight: '700', fontSize: 16, paddingVertical: 4 }}>{r.title} →</Text>
+            <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 16, paddingVertical: 4 }}>{r.title} →</Text>
           </Pressable>
         ))}
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://doi.org/10.1016/S0140-6736(24)01296-0')}>

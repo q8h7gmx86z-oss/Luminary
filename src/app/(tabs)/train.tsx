@@ -29,12 +29,12 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
         paddingHorizontal: 13,
         borderRadius: 16,
         justifyContent: 'center',
-        backgroundColor: on ? t.text : 'transparent',
+        backgroundColor: on ? t.brandSelected : 'transparent',
         borderWidth: 1,
-        borderColor: on ? t.text : t.borderStrong,
+        borderColor: on ? t.gold : t.chipLine,
       }}
     >
-      <Text style={{ color: on ? t.bg : t.muted, fontFamily: fonts.semibold, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: on ? t.gold : t.textSoft, fontFamily: fonts.medium, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase' }}>{label}</Text>
     </Pressable>
   );
 }

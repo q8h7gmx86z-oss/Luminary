@@ -32,7 +32,7 @@ function LabCheckScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Alertness check</Text>
+          <Text style={{ color: t.text, fontSize: 18, fontFamily: 'Inter_500Medium' }}>Alertness check</Text>
           <Text style={{ color: t.muted, fontSize: 13 }}>{arm ? `Personal Lab · ${arm} day` : 'Personal Lab'}</Text>
         </View>
         <Pressable accessibilityRole="button" onPress={quit} hitSlop={10} style={{ backgroundColor: t.soft, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>

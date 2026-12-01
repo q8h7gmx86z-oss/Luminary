@@ -122,9 +122,9 @@ export default function AuraChat() {
         <Pressable
           accessibilityRole="button"
           onPress={() => setSetting('auraChat', true)}
-          style={({ pressed }) => ({ width: '100%', maxWidth: 440, minHeight: 52, borderRadius: radii.button, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.9 : 1, boxShadow: t.primaryGlow })}
+          style={({ pressed }) => ({ width: '100%', maxWidth: 440, minHeight: 52, borderRadius: radii.button, backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.9 : 1, boxShadow: undefined })}
         >
-          <Text style={{ color: '#FFFFFF', fontFamily: fonts.semibold, fontSize: 16 }}>Turn on conversation with Aura</Text>
+          <Text style={{ color: t.gold, fontFamily: fonts.semibold, fontSize: 16 }}>Turn on conversation with Aura</Text>
         </Pressable>
       </ScrollView>
     );
@@ -179,13 +179,13 @@ export default function AuraChat() {
         {turns.map((m, i) =>
           m.role === 'user' ? (
             <View key={i} style={{ alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: t.soft, borderRadius: radii.row, borderBottomRightRadius: 4, padding: 12 }}>
-              <Text style={{ color: t.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 }}>{m.content}</Text>
+              <Text style={{ color: t.text, fontFamily: fonts.serif, fontSize: 17, lineHeight: 27 }}>{m.content}</Text>
             </View>
           ) : (
             <View key={i} style={{ alignSelf: 'flex-start', maxWidth: '92%', gap: 6 }}>
               <Text style={[type.overline, { color: t.muted, fontSize: 10 }]}>Aura</Text>
               <View style={{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radii.row, borderTopLeftRadius: 4, padding: 14, gap: 8 }}>
-                <Text selectable style={{ color: t.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 }}>
+                <Text selectable style={{ color: t.text, fontFamily: fonts.serif, fontSize: 17, lineHeight: 28 }}>
                   {m.content}
                 </Text>
                 {voiceOn && !m.failed ? (
@@ -254,9 +254,9 @@ export default function AuraChat() {
           accessibilityLabel="Send"
           disabled={busy || !draft.trim()}
           onPress={() => send(draft)}
-          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', opacity: busy || !draft.trim() ? 0.4 : 1 }}
+          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center', opacity: busy || !draft.trim() ? 0.4 : 1 }}
         >
-          <Icon name="arrow" size={20} color="#FFFFFF" strokeWidth={2.2} />
+          <Icon name="arrow" size={20} color={t.gold} strokeWidth={2.2} />
         </Pressable>
       </View>
     </KeyboardAvoidingView>

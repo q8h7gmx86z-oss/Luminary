@@ -45,9 +45,9 @@ export default function Movement() {
               accessibilityRole="button"
               accessibilityLabel={`Add ${m} minutes`}
               onPress={() => addMovement(today, m)}
-              style={({ pressed }) => ({ height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: t.primary, opacity: pressed ? 0.88 : 1 })}
+              style={({ pressed }) => ({ height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold, opacity: pressed ? 0.88 : 1 })}
             >
-              <Text style={{ color: t.primaryText, fontFamily: fonts.semibold }}>+{m} min</Text>
+              <Text style={{ color: t.gold, fontFamily: fonts.semibold }}>+{m} min</Text>
             </Pressable>
           ))}
           {mins > 0 ? (

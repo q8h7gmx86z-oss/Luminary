@@ -21,7 +21,7 @@ function ChampionshipsScreen() {
   const quote = QUOTES.cajal;
 
   return (
-    <Screen>
+    <Screen title="">
       <View style={{ gap: 6 }}>
         <Overline>{started ? `Season ${c.season.number} · Week ${c.season.week} of 4 · ${c.season.phase}` : 'Season 1 begins with your first heats'}</Overline>
         <Text accessibilityRole="header" style={[type.title, { color: t.text, fontSize: 26 }]}>
@@ -49,22 +49,22 @@ function ChampionshipsScreen() {
         style={({ pressed }) => ({
           minHeight: 60,
           borderRadius: radii.button,
-          backgroundColor: t.primary,
+          backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold,
           paddingHorizontal: 20,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
           opacity: pressed ? 0.9 : 1,
-          boxShadow: t.primaryGlow,
+          boxShadow: undefined,
         })}
       >
         <View style={{ gap: 2 }}>
-          <Text style={{ color: t.primaryText, fontFamily: fonts.display, fontSize: 16 }}>{started ? "Begin today's heats" : 'Begin your trials'}</Text>
-          <Text style={{ color: t.primaryText, opacity: 0.85, fontFamily: fonts.body, fontSize: 12.5 }}>
+          <Text style={{ color: t.gold, fontFamily: fonts.display, fontSize: 16 }}>{started ? "Begin today's heats" : 'Begin your trials'}</Text>
+          <Text style={{ color: t.gold, opacity: 0.85, fontFamily: fonts.body, fontSize: 12.5 }}>
             Five events · about 12 minutes{c.untimed ? ' · untimed' : ''}
           </Text>
         </View>
-        <Icon name="arrow" size={20} color={t.primaryText} />
+        <Icon name="arrow" size={20} color={t.gold} />
       </Pressable>
 
       <View style={{ gap: 8 }}>
@@ -88,7 +88,7 @@ function ChampionshipsScreen() {
       </Pressable>
 
       <View style={{ gap: 4, paddingTop: 4 }}>
-        <Text style={{ color: t.muted, fontFamily: fonts.body, fontStyle: 'italic', fontSize: 13, lineHeight: 19 }}>“{quote.text}”</Text>
+        <Text style={{ color: t.textSoft, fontFamily: fonts.serifItalic, fontSize: 17, lineHeight: 26 }}>“{quote.text}”</Text>
         <Text style={{ color: t.muted, fontFamily: fonts.medium, fontSize: 12 }}>
           {quote.who}, {quote.role}
         </Text>

@@ -250,7 +250,7 @@ export default function Progress() {
                     justifyContent: 'center',
                   }}
                 >
-                  {did ? <Icon name="check" size={16} color="#FFFFFF" strokeWidth={2.4} /> : null}
+                  {did ? <Icon name="check" size={16} color={t.bg} strokeWidth={2.4} /> : null}
                 </View>
                 <Text style={{ color: t.muted, fontSize: 12, fontFamily: fonts.medium }}>{label}</Text>
               </View>

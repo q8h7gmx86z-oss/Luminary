@@ -32,8 +32,8 @@ export function ChallengesCard() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <GameBadge game={c.game} size={48} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: t.primary, fontWeight: '800', fontSize: 12, letterSpacing: 0.8 }}>DAILY CHALLENGE</Text>
-          <Text style={{ color: t.text, fontWeight: '800', fontSize: 17 }}>
+          <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 12, letterSpacing: 0.8 }}>DAILY CHALLENGE</Text>
+          <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 17 }}>
             {g.name} at level {c.level}
           </Text>
           <Text style={{ color: t.muted, fontSize: 14 }}>{done ? 'Cleared. New challenge tomorrow.' : 'One level above yours. Hit 80% to clear it.'}</Text>
@@ -45,9 +45,9 @@ export function ChallengesCard() {
             accessibilityRole="button"
             accessibilityLabel={`Play the daily challenge: ${g.name} at level ${c.level}`}
             onPress={() => router.push(`/play/${c.game}?challenge=${c.level}`)}
-            style={({ pressed }) => ({ backgroundColor: t.primary, paddingHorizontal: 16, minHeight: 44, borderRadius: 12, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ backgroundColor: 'transparent', borderWidth: 1, borderColor: t.gold, paddingHorizontal: 16, minHeight: 44, borderRadius: 12, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
           >
-            <Text style={{ color: t.primaryText, fontWeight: '800' }}>Play</Text>
+            <Text style={{ color: t.gold, fontFamily: 'Inter_500Medium' }}>Play</Text>
           </Pressable>
         )}
       </View>
@@ -56,8 +56,8 @@ export function ChallengesCard() {
 
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={{ color: t.primary, fontWeight: '800', fontSize: 12, letterSpacing: 0.8 }}>WEEKLY QUEST · {q.title.toUpperCase()}</Text>
-          <Text style={{ color: t.text, fontWeight: '800' }}>
+          <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 12, letterSpacing: 0.8 }}>WEEKLY QUEST · {q.title.toUpperCase()}</Text>
+          <Text style={{ color: t.text, fontFamily: 'Inter_500Medium' }}>
             {Math.min(q.progress, q.target)} / {q.target}
           </Text>
         </View>
@@ -70,7 +70,7 @@ export function ChallengesCard() {
       <View style={{ height: 1, backgroundColor: t.border }} />
 
       <View style={{ gap: 2 }}>
-        <Text style={{ color: t.text, fontWeight: '800', fontSize: 16 }}>
+        <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>
           {streak > 0 ? `${streak} training day${streak === 1 ? '' : 's'} in your current run` : 'Start a run today'}
         </Text>
         <Text style={{ color: t.muted, fontSize: 14 }}>Rest days are part of training. Up to two in a row never break your run.</Text>

@@ -88,7 +88,7 @@ function GameStatsScreen() {
           {a.bestAccuracy !== undefined ? <Metric label="Best accuracy" value={pct(a.bestAccuracy)} /> : null}
           {a.recentAccuracy !== undefined ? <Metric label="Recent accuracy" value={pct(a.recentAccuracy)} hint="last 3 rounds" /> : null}
         </View>
-        <Text style={{ color: t.muted, fontSize: 12, fontWeight: '700' }}>LEVEL, ROUND BY ROUND</Text>
+        <Text style={{ color: t.muted, fontSize: 12, fontFamily: 'Inter_500Medium' }}>LEVEL, ROUND BY ROUND</Text>
         <Spark values={a.levelTrend} color={sk.color} label={`${info.name} level by round`} />
       </Card>
 
@@ -124,13 +124,13 @@ function GameStatsScreen() {
             return (
               <View key={m.key} style={{ gap: 4, paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.border }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                  <Text style={{ color: t.text, fontWeight: '800', fontSize: 16, flex: 1 }}>{m.label}</Text>
-                  <Text style={{ color: t.text, fontWeight: '900', fontSize: 18, fontVariant: ['tabular-nums'] }}>
+                  <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16, flex: 1 }}>{m.label}</Text>
+                  <Text style={{ color: t.text, fontFamily: 'CormorantGaramond_600SemiBold', fontSize: 18, fontVariant: ['tabular-nums'] }}>
                     {m.now !== undefined ? fmt(m, m.now) : '—'}
                   </Text>
                 </View>
                 <Text style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>{m.explain}</Text>
-                <Text style={{ color: c?.good ? t.good : t.muted, fontSize: 12, fontWeight: '700' }}>
+                <Text style={{ color: c?.good ? t.good : t.muted, fontSize: 12, fontFamily: 'Inter_500Medium' }}>
                   {m.now === undefined
                     ? 'Recorded from your next round on.'
                     : ['Last 3 rounds', c ? c.text : 'baseline after 6 rounds', m.best !== undefined ? `best ${fmt(m, m.best)}` : undefined]

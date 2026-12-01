@@ -8,7 +8,8 @@ import { GameBadge, NavyGlow } from '@/components/GameBadge';
 import { Icon, IconName } from '@/components/Icon';
 import { useCountUp } from '@/components/motion';
 import { networkLevels, SkillNetwork } from '@/components/SkillNetwork';
-import { Overline, Screen } from '@/components/ui';
+import { Button, DoorCard, Eyebrow, Heading, Italic, Overline, Screen } from '@/components/ui';
+import { GLYPH } from '@/components/chrome';
 import { ARTICLES, HABITS } from '@/content/content';
 import { dayKey } from '@/lib/logic';
 import { useStore } from '@/lib/store';
@@ -39,9 +40,9 @@ const WEEKLY_TARGET = 3;
 function Stat({ label, value }: { label: string; value: string }) {
   const t = useTheme();
   return (
-    <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, gap: 4 }}>
-      <Text style={[type.overline, { color: t.muted, fontSize: 9.5 }]}>{label}</Text>
-      <Text style={[type.number, { color: t.text }]}>{value}</Text>
+    <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: t.accentLine, paddingTop: 10, gap: 4, alignItems: 'center' }}>
+      <Text style={[type.overline, { color: t.muted, fontSize: 10 }]}>{label}</Text>
+      <Text style={[type.value, { color: t.gold }]}>{value}</Text>
     </View>
   );
 }
@@ -67,8 +68,8 @@ function PerformancePanel() {
   const netW = Math.min(250, Math.round(Math.min(width, 640) * 0.6));
 
   return (
-    <View style={{ backgroundColor: t.surface, borderRadius: radii.panel, borderWidth: 1, borderColor: t.border, padding: 16, paddingBottom: 14, overflow: 'hidden' }}>
-      <NavyGlow />
+    <View style={{ backgroundColor: t.surfaceRaised, borderRadius: radii.panel, borderWidth: 1, borderColor: t.accentLine, padding: 22, paddingBottom: 18, overflow: 'hidden' }}>
+      <NavyGlow color={t.gold} />
       <View style={{ position: 'absolute', right: -24, top: -10 }}>
         <SkillNetwork width={netW} height={Math.round(netW * 0.74)} level={networkLevels(levels, played, MAX_LEVEL)} dim={empty ? 0.5 : 0.9} />
       </View>
@@ -80,19 +81,19 @@ function PerformancePanel() {
         hitSlop={8}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}
       >
-        <Overline>Performance score</Overline>
-        <Icon name="info" size={13} color={t.muted} strokeWidth={2} />
+        <Overline color={t.gold}>Performance score</Overline>
+        <Icon name="info" size={13} color={t.gold} strokeWidth={1.6} />
       </Pressable>
 
       {empty ? (
         <View style={{ marginTop: 10, gap: 6, maxWidth: 220 }}>
-          <Text style={[type.title, { color: t.text }]}>Not yet measured</Text>
+          <Text style={[type.title, { color: t.gold }]}>Not yet measured</Text>
           <Text style={[type.caption, { color: t.muted }]}>Your first workout sets your baseline. Every session after is measured against it.</Text>
         </View>
       ) : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 8 }}>
-            <Text style={[type.metric, { color: t.text, lineHeight: 56 }]} accessibilityLabel={`${now.total} out of ${MAX_SHARPNESS}`}>
+            <Text style={[type.metric, { color: t.gold, lineHeight: 60 }]} accessibilityLabel={`${now.total} out of ${MAX_SHARPNESS}`}>
               {score}
             </Text>
             <Text style={[type.number, { color: t.muted, fontSize: 15, fontFamily: fonts.body }]}>/ {MAX_SHARPNESS}</Text>
@@ -131,14 +132,14 @@ function WorkoutRow({ game, reason }: { game: GameId; reason: string }) {
   const info = GAMES[game];
   const level = state.training.levels[game] ?? 1;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.row, borderWidth: 1, borderColor: t.border, backgroundColor: 'rgba(241, 240, 250, 0.03)' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, backgroundColor: t.surfaceRaised }}>
       <GameBadge game={game} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={[type.label, { color: t.text }]}>{info.name}</Text>
           <Text style={[type.caption, { color: t.muted, fontVariant: ['tabular-nums'] }]}>Lv {level}</Text>
         </View>
-        <Text style={{ color: info.accent, fontFamily: fonts.medium, fontSize: 12.5 }}>{SKILLS[info.skill].name}</Text>
+        <Text style={[type.overline, { color: t.gold, opacity: 0.9 }]}>{SKILLS[info.skill].name}</Text>
         <Text style={[type.caption, { color: t.muted }]}>{reason}</Text>
         <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(241, 240, 250, 0.08)', marginTop: 6, overflow: 'hidden' }}>
           <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: info.accent, opacity: 0.85 }} />
@@ -189,10 +190,10 @@ function InsightLine() {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Your progress. ${insight.text}`} onPress={() => router.push('/progress')}>
       {({ pressed }) => (
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: radii.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface, opacity: pressed ? 0.9 : 1 }}>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, backgroundColor: t.surfaceRaised, opacity: pressed ? 0.9 : 1 }}>
           <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colour }} />
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[type.overline, { color: t.muted, fontSize: 9.5 }]}>Your progress</Text>
+            <Text style={[type.overline, { color: t.gold }]}>Your progress</Text>
             <Text style={[type.body, { color: t.text }]}>{insight.text}</Text>
           </View>
           <Icon name="arrow" size={16} color={t.muted} />
@@ -209,13 +210,12 @@ function Discovery() {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`Today's discovery. ${a.title}`} onPress={() => router.push(`/article/${a.id}`)}>
       {({ pressed }) => (
-        <View style={{ padding: 16, gap: 6, borderRadius: radii.panel, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface, opacity: pressed ? 0.92 : 1 }}>
-          <Overline color={t.lavender}>A discovery for today</Overline>
-          <Text style={[type.section, { color: t.text, fontSize: 17, lineHeight: 23 }]}>{a.title}</Text>
+        <View style={{ padding: 16, gap: 6, borderRadius: radii.card, borderWidth: 1, borderColor: t.cardLine, backgroundColor: t.brandCard, opacity: pressed ? 0.92 : 1 }}>
+          <Overline color={t.gold}>A discovery for today</Overline>
+          <Text style={[type.section, { color: t.text }]}>{a.title}</Text>
           <Text style={[type.caption, { color: t.muted }]}>{a.summary}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-            <Text style={{ color: t.lavender, fontFamily: fonts.semibold, fontSize: 14 }}>Explore the science</Text>
-            <Icon name="arrow" size={16} color={t.lavender} />
+            <Text style={[type.link, { color: t.silver }]}>Explore the science</Text>
           </View>
         </View>
       )}
@@ -223,20 +223,8 @@ function Discovery() {
   );
 }
 
-function Tool({ icon, label, detail, colour, onPress }: { icon: IconName; label: string; detail: string; colour: string; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${detail}`}
-      onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, minHeight: 104, padding: 12, gap: 6, borderRadius: radii.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface, opacity: pressed ? 0.88 : 1 })}
-    >
-      <Icon name={icon} size={20} color={colour} strokeWidth={1.7} />
-      <Text style={[type.label, { color: t.text }]}>{label}</Text>
-      <Text style={[type.caption, { color: t.muted, fontSize: 12 }]}>{detail}</Text>
-    </Pressable>
-  );
+function Tool({ glyph, label, detail, onPress, row }: { glyph: string; label: string; detail: string; onPress: () => void; row: boolean }) {
+  return <DoorCard glyph={glyph} name={label} description={detail} onPress={onPress} row={row} />;
 }
 
 export default function Today() {
@@ -249,53 +237,38 @@ export default function Today() {
   const plan = useTodayPlan();
   const prefs = state.settings;
   const workedOut = state.training.workouts.includes(today);
+  const narrow = useWindowDimensions().width <= 560;
 
   return (
     <Screen>
-      <View style={{ gap: 4 }}>
-        <Overline>{dateLine()}</Overline>
-        <Text accessibilityRole="header" style={[type.title, { color: t.text }]}>
+      <View style={{ gap: 10, alignItems: 'center' }}>
+        <Eyebrow>The cognitive performance studio</Eyebrow>
+        <Text style={[type.subtitle, { color: t.muted, textAlign: 'center' }]}>{dateLine()}</Text>
+        <Text accessibilityRole="header" style={[type.greeting, { color: t.text, textAlign: 'center', marginTop: 8 }]}>
           {greeting()}
-          {'\n'}
-          <Text style={{ color: t.lavender }}>{workedOut ? 'Session banked.' : 'Let’s get sharp.'}</Text>
         </Text>
+        <Italic style={{ textAlign: 'center', maxWidth: 480 }}>
+          {workedOut
+            ? 'Today’s session is banked. Anything more today is optional practice.'
+            : `Today’s workout is ready: ${plan.length} tasks, about ${prefs.sessionMinutes} minutes, chosen from your recent results.`}
+        </Italic>
       </View>
 
       <TodayBrief plan={plan} />
 
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={[type.section, { color: t.text }]}>
-            {workedOut ? 'Train again' : 'Today’s workout'}
-          </Text>
-          <Text style={[type.caption, { color: t.muted }]}>
-            {prefs.sessionMinutes} min · {GOAL_NAMES[prefs.goal]}
-          </Text>
-        </View>
+      <View style={{ gap: 12 }}>
+        <Heading>{`${GLYPH.star}  ${workedOut ? 'Train again' : 'Today’s workout'}  ${GLYPH.star}`}</Heading>
+        <Text style={[type.subtitle, { color: t.muted, textAlign: 'center' }]}>
+          {prefs.sessionMinutes} min · {GOAL_NAMES[prefs.goal]}
+        </Text>
         <View style={{ gap: 8 }}>
           {plan.map((p) => (
             <WorkoutRow key={p.game} game={p.game} reason={p.reason} />
           ))}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/workout')}
-          style={({ pressed }) => ({
-            backgroundColor: t.primary,
-            borderRadius: radii.button,
-            minHeight: 52,
-            flexDirection: 'row',
-            gap: 8,
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: t.primaryGlow,
-            opacity: pressed ? 0.9 : 1,
-            transform: [{ scale: pressed ? 0.98 : 1 }],
-          })}
-        >
-          <Text style={{ color: '#FFFFFF', fontSize: 16, fontFamily: fonts.semibold }}>{workedOut ? 'Train again' : 'Start workout'}</Text>
-          <Icon name="arrow" size={18} color="#FFFFFF" strokeWidth={2.2} />
-        </Pressable>
+        <View style={{ alignItems: 'center', marginTop: 6 }}>
+          <Button label={workedOut ? 'Train again' : 'Begin workout'} onPress={() => router.push('/workout')} />
+        </View>
         <Text style={[type.caption, { color: t.muted, textAlign: 'center' }]}>Starts with a one-minute breathing warm-up</Text>
       </View>
 
@@ -306,13 +279,11 @@ export default function Today() {
       <Discovery />
 
       <View style={{ gap: 10 }}>
-        <Text accessibilityRole="header" style={[type.section, { color: t.text }]}>
-          Tools for today
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Tool icon="target" label="Focus" detail="Timer, tasks and plans" colour={t.teal} onPress={() => router.push('/focus')} />
-          <Tool icon="moon" label="Check in" detail={checkedIn ? 'Done today' : 'Sleep and mood'} colour={t.gold} onPress={() => router.push(state.sleeps[today] ? '/mood' : '/sleep')} />
-          <Tool icon="check" label="Habits" detail={`${habitsDone} of ${HABITS.length} today`} colour={t.lavender} onPress={() => router.push('/habits')} />
+        <Heading>Tools for today</Heading>
+        <View style={{ flexDirection: narrow ? 'column' : 'row', gap: 12 }}>
+          <Tool glyph="○" label="Focus" detail="Timer, tasks and plans" row={narrow} onPress={() => router.push('/focus')} />
+          <Tool glyph="☾" label="Check in" detail={checkedIn ? 'Done today' : 'Sleep and mood'} row={narrow} onPress={() => router.push(state.sleeps[today] ? '/mood' : '/sleep')} />
+          <Tool glyph="✦" label="Habits" detail={`${habitsDone} of ${HABITS.length} today`} row={narrow} onPress={() => router.push('/habits')} />
         </View>
       </View>
     </Screen>

@@ -102,11 +102,11 @@ function VisualTimer({ onRunning }: { onRunning: (running: boolean) => void }) {
                   borderWidth: 1,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderColor: on ? t.text : t.borderStrong,
-                  backgroundColor: on ? t.text : 'transparent',
+                  borderColor: on ? t.gold : t.chipLine,
+                  backgroundColor: on ? t.brandSelected : 'transparent',
                 }}
               >
-                <Text style={{ color: on ? t.bg : t.muted, fontFamily: fonts.semibold, fontSize: 13 }}>{m} min</Text>
+                <Text style={{ color: on ? t.gold : t.textSoft, fontFamily: fonts.medium, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase' }}>{m} min</Text>
               </Pressable>
             );
           })}
