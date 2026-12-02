@@ -45,7 +45,10 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - name: Set up Apple signing (creates it the first time, reuses it after)
         # script gives eas-cli the terminal it needs; yes answers its prompts.
-        run: yes | script -qec "npx eas-cli@latest credentials:configure-build --platform ios --profile production" /dev/null
+        # Only 30 answers: an endless `yes` keeps `script` running after
+        # eas-cli finishes, and GitHub then shuts the runner down.
+        timeout-minutes: 10
+        run: yes | head -n 30 | script -qec "npx eas-cli@latest credentials:configure-build --platform ios --profile production" /dev/null
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
