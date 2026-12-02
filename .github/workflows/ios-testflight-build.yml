@@ -1,0 +1,30 @@
+name: iOS TestFlight build
+
+# Builds the iOS app on Expo and sends it to TestFlight when it finishes.
+# Uses the EXPO_TOKEN repository secret, and the App Store Connect API key
+# already saved on expo.dev to sign the app and upload it to Apple.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the Expo token is set
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add a repository secret called EXPO_TOKEN (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Start the Expo build and TestFlight upload
+        run: npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
