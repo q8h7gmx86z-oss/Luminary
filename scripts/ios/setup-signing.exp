@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+# Runs `eas credentials:configure-build` for iOS and answers its questions,
+# because Expo only creates the signing certificate in interactive mode.
+# Push notifications: No (Luminary uses no server push). Everything else: Yes / default.
+set timeout 900
+log_user 1
+spawn npx eas-cli@latest credentials:configure-build --platform ios --profile production
+expect {
+  -re {[Pp]ush [Nn]otification[^\n]*\((y/N|Y/n)\)} { send "n\r"; exp_continue }
+  -re {\((y/N|Y/n)\)} { send "y\r"; exp_continue }
+  -re {Use arrow-keys} { send "\r"; exp_continue }
+  timeout { puts "\nTimed out waiting for eas-cli"; exit 1 }
+  eof
+}
+catch wait result
+exit [lindex $result 3]
