@@ -1,8 +1,15 @@
 name: iOS TestFlight build
 
 # Builds the iOS app on Expo and sends it to TestFlight when it finishes.
-# Uses the EXPO_TOKEN repository secret, and the App Store Connect API key
-# already saved on expo.dev to sign the app and upload it to Apple.
+# Repository secrets used:
+#   EXPO_TOKEN      Expo access token
+#   ASC_KEY_P8      the full text of the App Store Connect API key (.p8 file)
+#   ASC_KEY_ID      that key's Key ID
+#   ASC_ISSUER_ID   the Issuer ID shown above the list of team keys
+#   APPLE_TEAM_ID   the 10-character Team ID from developer.apple.com > Membership
+# The Apple secrets let Expo create the signing certificate and provisioning
+# profile on the first run (Expo only does that in "interactive" mode, so the
+# setup step answers its yes/no questions automatically) and reuse them after.
 on:
   workflow_dispatch:
 
@@ -24,7 +31,32 @@ jobs:
           fi
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Load the App Store Connect key
+        run: |
+          for v in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Add a repository secret called $v (Settings > Secrets and variables > Actions)."; exit 1; fi
+          done
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc_key.p8"
+          echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc_key.p8" >> "$GITHUB_ENV"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Set up Apple signing (creates it the first time, reuses it after)
+        # script gives eas-cli the terminal it needs; yes answers its prompts.
+        run: yes | script -qec "npx eas-cli@latest credentials:configure-build --platform ios --profile production" /dev/null
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION
       - name: Start the Expo build and TestFlight upload
         run: npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION
