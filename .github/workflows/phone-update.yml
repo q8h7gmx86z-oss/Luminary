@@ -1,7 +1,7 @@
 name: Phone update (over the air)
 
 # Sends the app's latest screens and words to phones that already have
-# Luminary installed, without a new TestFlight build. Runs by itself whenever main
+# Luminary installed, without a new TestFlight build. Runs by itself whenever the main branch
 # changes in a way the phone app can see, and can be started by hand from the
 # Actions tab (Run workflow).
 #
@@ -18,7 +18,8 @@ name: Phone update (over the air)
 
 on:
   push:
-    branches: [main]
+    # Luminary's main branch is called claude/project-thread-fa5jrn
+    branches: [main, claude/project-thread-fa5jrn]
     paths-ignore:
       - "**/*.md"
       - ".github/**"
