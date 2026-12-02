@@ -10,8 +10,15 @@ name: iOS TestFlight build
 # The Apple secrets let Expo create the signing certificate and provisioning
 # profile on the first run (Expo only does that in "interactive" mode, so the
 # setup step answers its yes/no questions automatically) and reuse them after.
+# Run workflow with action "build" (default) to build and upload, or "submit"
+# to send the latest finished build to TestFlight without building again.
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: "build = new build sent to TestFlight when done; submit = send the latest finished build to TestFlight"
+        default: build
+        required: true
 
 jobs:
   build:
@@ -37,15 +44,26 @@ jobs:
             if [ -z "${!v}" ]; then echo "::error::Add a repository secret called $v (Settings > Secrets and variables > Actions)."; exit 1; fi
           done
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc_key.p8"
+          # eas.json's submit profile reads the key from ../AuthKey.p8
+          cp "$RUNNER_TEMP/asc_key.p8" "$GITHUB_WORKSPACE/../AuthKey.p8"
           echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc_key.p8" >> "$GITHUB_ENV"
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Send the latest finished build to TestFlight
+        if: ${{ inputs.action == 'submit' }}
+        run: npx eas-cli@latest submit --platform ios --profile production --latest --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: Set up Apple signing (creates it the first time, reuses it after)
+        if: ${{ inputs.action != 'submit' }}
         # script gives eas-cli the terminal it needs; yes answers its prompts.
-        run: yes | script -qec "npx eas-cli@latest credentials:configure-build --platform ios --profile production" /dev/null
+        # Only 30 answers: an endless `yes` keeps `script` running after
+        # eas-cli finishes, and GitHub then shuts the runner down.
+        timeout-minutes: 10
+        run: yes | head -n 30 | script -qec "npx eas-cli@latest credentials:configure-build --platform ios --profile production" /dev/null
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -53,6 +71,7 @@ jobs:
           EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION
       - name: Start the Expo build and TestFlight upload
+        if: ${{ inputs.action != 'submit' }}
         run: npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
