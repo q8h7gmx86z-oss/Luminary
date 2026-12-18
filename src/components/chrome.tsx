@@ -99,61 +99,87 @@ export function Backdrop() {
   );
 }
 
-/** Luminary's own logo, centred. It is the home button. Never recoloured, cropped or redrawn. */
-export function HomeLogo() {
+/** Luminary's own logo. It is the home button. Never recoloured, cropped or redrawn. */
+export function HomeLogo({ size = LOGO_WIDTH }: { size?: number }) {
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel="Luminary, home"
       onPress={() => router.navigate('/')}
-      style={({ pressed }) => ({ alignSelf: 'center', opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ alignSelf: size === LOGO_WIDTH ? 'center' : 'auto', opacity: pressed ? 0.85 : 1 })}
     >
-      <Image source={LOGO} style={{ width: LOGO_WIDTH, height: LOGO_WIDTH }} accessibilityIgnoresInvertColors />
+      <Image source={LOGO} style={{ width: size, height: size, borderRadius: size === LOGO_WIDTH ? 0 : 6 }} accessibilityIgnoresInvertColors />
     </Pressable>
   );
 }
 
-/** Logo, then one row of tabs, then a gold hairline. */
-export function TopBar({ group }: { group: TabGroup }) {
+/** The logo size in the corner of inner pages. */
+export const CORNER_LOGO = 44;
+
+function TabRow({ group, tight, tiny }: { group: TabGroup; tight: boolean; tiny?: boolean }) {
+  const t = useTheme();
+  return (
+    <View accessibilityRole="tablist" style={[styles.tabs, { maxWidth: 520 }]}>
+      {TABS.map((tab) => {
+        const on = tab.group === group;
+        return (
+          <Pressable
+            key={tab.group}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => router.navigate(tab.href as never)}
+            hitSlop={6}
+            style={{ paddingHorizontal: tiny ? 3 : tight ? 5 : 12, paddingVertical: 10 }}
+          >
+            {(s) => {
+              const hovered = (s as HoverState).hovered;
+              return (
+                <View style={{ alignItems: 'center' }}>
+                  <Text
+                    numberOfLines={1}
+                    style={[type.tab, tight ? { letterSpacing: tiny ? 0.6 : 1.1, fontSize: tiny ? 10 : 11 } : null, { color: on ? t.gold : hovered ? t.textSoft : t.textMuted }]}
+                  >
+                    {tab.label}
+                  </Text>
+                  <View style={{ height: 1, alignSelf: 'stretch', marginTop: 5, backgroundColor: on ? t.gold : 'transparent' }} />
+                </View>
+              );
+            }}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
+ * The top bar. On the five tab pages: the logo, centred, then a row of tabs. On inner pages the
+ * logo sits small in the corner beside the tabs, so the page starts higher up. A gold hairline under both.
+ */
+export function TopBar({ group, compact }: { group: TabGroup; compact?: boolean }) {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const tight = width <= 420;
+  if (compact) {
+    // Logo and tabs share one row, so the tabs tighten up sooner than on the tab pages.
+    const snug = width <= 600;
+    const tiny = width <= 360;
+    return (
+      <View style={{ width: '100%' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: snug ? 2 : 12 }}>
+          <HomeLogo size={tiny ? 32 : snug ? 38 : CORNER_LOGO} />
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <TabRow group={group} tight={snug} tiny={tiny} />
+          </View>
+        </View>
+        <View style={{ height: 1, alignSelf: 'stretch', backgroundColor: t.divider, marginTop: 6 }} />
+      </View>
+    );
+  }
   return (
     <View style={{ alignItems: 'center', width: '100%' }}>
       <HomeLogo />
-      <View accessibilityRole="tablist" style={[styles.tabs, { maxWidth: 520 }]}>
-        {TABS.map((tab) => {
-          const on = tab.group === group;
-          return (
-            <Pressable
-              key={tab.group}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => router.navigate(tab.href as never)}
-              hitSlop={6}
-              style={{ paddingHorizontal: tight ? 5 : 12, paddingVertical: 10 }}
-            >
-              {(s) => {
-                const hovered = (s as HoverState).hovered;
-                return (
-                  <View style={{ alignItems: 'center' }}>
-                    <Text
-                      style={[
-                        type.tab,
-                        tight ? { letterSpacing: 1.1, fontSize: 11 } : null,
-                        { color: on ? t.gold : hovered ? t.textSoft : t.textMuted },
-                      ]}
-                    >
-                      {tab.label}
-                    </Text>
-                    <View style={{ height: 1, alignSelf: 'stretch', marginTop: 5, backgroundColor: on ? t.gold : 'transparent' }} />
-                  </View>
-                );
-              }}
-            </Pressable>
-          );
-        })}
-      </View>
+      <TabRow group={group} tight={tight} />
       <View style={{ height: 1, alignSelf: 'stretch', backgroundColor: t.divider }} />
     </View>
   );

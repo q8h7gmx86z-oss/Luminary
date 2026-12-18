@@ -8,7 +8,7 @@ import { GameBadge, NavyGlow } from '@/components/GameBadge';
 import { Icon, IconName } from '@/components/Icon';
 import { useCountUp } from '@/components/motion';
 import { networkLevels, SkillNetwork } from '@/components/SkillNetwork';
-import { DoorGrid } from '@/components/lobby';
+import { DoorGrid, Shelf } from '@/components/lobby';
 import { Button, Eyebrow, Heading, Italic, Overline, Screen } from '@/components/ui';
 import { GLYPH } from '@/components/chrome';
 import { ARTICLES, HABITS } from '@/content/content';
@@ -133,18 +133,18 @@ function WorkoutRow({ game, reason }: { game: GameId; reason: string }) {
   const info = GAMES[game];
   const level = state.training.levels[game] ?? 1;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, backgroundColor: t.surfaceRaised }}>
-      <GameBadge game={game} size={40} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radii.card, borderWidth: 1, borderColor: t.hairline, backgroundColor: t.surfaceRaised }}>
+      <GameBadge game={game} size={34} />
       <View style={{ flex: 1, gap: 2 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Text style={[type.label, { color: t.text }]}>{info.name}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <Text style={[type.label, { color: t.text, flex: 1 }]}>{info.name}</Text>
           <Text style={[type.caption, { color: t.muted, fontVariant: ['tabular-nums'] }]}>Lv {level}</Text>
         </View>
-        <Text style={[type.overline, { color: t.gold, opacity: 0.9 }]}>{SKILLS[info.skill].name}</Text>
-        <Text style={[type.caption, { color: t.muted }]}>{reason}</Text>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(241, 240, 250, 0.08)', marginTop: 6, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: info.accent, opacity: 0.85 }} />
-        </View>
+        <Text style={[type.caption, { color: t.muted, fontSize: 12.5, lineHeight: 17 }]}>
+          <Text style={{ color: t.gold }}>{SKILLS[info.skill].name}</Text>
+          {'  ·  '}
+          {reason}
+        </Text>
       </View>
     </View>
   );
@@ -234,6 +234,7 @@ export default function Today() {
   const plan = useTodayPlan();
   const prefs = state.settings;
   const workedOut = state.training.workouts.includes(today);
+  const { width } = useWindowDimensions();
 
   return (
     <Screen width="lobby">
@@ -279,9 +280,13 @@ export default function Today() {
 
       <PerformancePanel />
 
-      <InsightLine />
-
-      <Discovery />
+      <Shelf
+        title="For you"
+        items={['insight', 'discovery'] as const}
+        keyOf={(k) => k}
+        itemWidth={Math.min(300, width - 70)}
+        render={(k) => (k === 'insight' ? <InsightLine /> : <Discovery />)}
+      />
 
     </Screen>
   );

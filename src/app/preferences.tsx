@@ -2,9 +2,9 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ContentsChips, Section } from '@/components/contents';
-import { Body, Card, Heading, Screen, Title } from '@/components/ui';
+import { Body, Screen, Title } from '@/components/ui';
 import { Settings, useStore } from '@/lib/store';
-import { space, useTheme } from '@/lib/theme';
+import { fonts, space, useTheme } from '@/lib/theme';
 import { Goal, GOAL_NAMES } from '@/training/planner';
 
 function Segmented<T extends string | number>({
@@ -31,8 +31,8 @@ function Segmented<T extends string | number>({
             onPress={() => onChange(o.value)}
             style={{
               flexGrow: 1,
-              minHeight: 44,
-              paddingHorizontal: 14,
+              minHeight: 40,
+              paddingHorizontal: 12,
               borderRadius: 12,
               borderWidth: 2,
               alignItems: 'center',
@@ -49,13 +49,17 @@ function Segmented<T extends string | number>({
   );
 }
 
+/** One setting: its name, why it matters in a line or two, and the choices. Compact, so a section reads at a glance. */
 function Row({ title, why, children }: { title: string; why: string; children: React.ReactNode }) {
+  const t = useTheme();
   return (
-    <Card>
-      <Heading>{title}</Heading>
-      <Body muted>{why}</Body>
+    <View style={{ gap: 8, paddingVertical: 4 }}>
+      <Text accessibilityRole="header" style={{ color: t.gold, fontFamily: fonts.medium, fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase' }}>
+        {title}
+      </Text>
+      <Text style={{ color: t.textMuted, fontFamily: fonts.body, fontSize: 13, lineHeight: 18 }}>{why}</Text>
       {children}
-    </Card>
+    </View>
   );
 }
 
@@ -75,7 +79,7 @@ export default function Preferences() {
       <Body muted>Set Luminary up the way your brain works best. Change anything, any time.</Body>
       <ContentsChips />
 
-      <Section title="Your plan" heading style={{ gap: space.xl }}>
+      <Section title="Your plan" fold startOpen summary="Goal, session length, challenge and time pressure" style={{ gap: space.lg }}>
         <Row
           title="Training goal"
           why="Your plan puts extra work into this area. Mixed lets Luminary target whichever skill has the most room to grow."
@@ -130,7 +134,7 @@ export default function Preferences() {
   
       </Section>
 
-      <Section title="Look and feel" heading style={{ gap: space.xl }}>
+      <Section title="Look and feel" fold summary="Visuals, contrast and colour support" style={{ gap: space.lg }}>
         <Row
           title="Visuals"
           why="Minimal is a lower-stimulation mode. It turns off glows, count-ups and moving effects, so the screen stays calm and still."
@@ -180,7 +184,7 @@ export default function Preferences() {
   
       </Section>
 
-      <Section title="Sound and touch" heading style={{ gap: space.xl }}>
+      <Section title="Sound and touch" fold summary="Sound, vibration and breaks between games" style={{ gap: space.lg }}>
         <Row title="Sound" why="Gentle cues for right and wrong answers. Turn them down or off if they distract you.">
           <Segmented<'off' | 'gentle' | 'standard'>
             label="Sound"
@@ -224,7 +228,7 @@ export default function Preferences() {
   
       </Section>
 
-      <Section title="Aura" heading style={{ gap: space.xl }}>
+      <Section title="Aura" fold summary="Aura in games, and talking to Aura" style={{ gap: space.lg }}>
         <Row
           title="Aura"
           why="Aura, your companion, explains each session and what your results mean. In games, it reacts quietly to right and wrong answers. Choose guidance only if any movement beside a game distracts you."

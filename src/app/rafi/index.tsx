@@ -52,9 +52,8 @@ export default function RafiProgramme() {
         <Text style={{ color: GOLD, fontStyle: 'italic', fontSize: 14 }}>Named for Rafi, 1947–2025</Text>
       </View>
 
-      <Section title="Read this first">
+      <Section title="Read this first" fold summary="What the 45% means, and what this plan is and is not">
         <Card>
-          <Heading>Read this first</Heading>
           <Body>
             The 45% is a population estimate. It means that if all 14 factors disappeared worldwide, about 45% of cases might be prevented or
             delayed. It is not your personal risk, and it does not mean any one person can cut their own risk by 45%.

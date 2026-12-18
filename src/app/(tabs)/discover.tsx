@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { NavyGlow } from '@/components/GameBadge';
 import { Icon } from '@/components/Icon';
-import { DoorGrid, Shelf } from '@/components/lobby';
+import { DoorGrid, MoreDoor, Shelf } from '@/components/lobby';
 import { Overline, Screen } from '@/components/ui';
 import { ARTICLES } from '@/content/content';
 import { fonts, radii, type, useTheme } from '@/lib/theme';
@@ -61,80 +61,81 @@ export default function Discover() {
         )}
       />
 
-      <Pressable accessibilityRole="button" accessibilityLabel="The evidence. Every game and tool linked to its peer-reviewed papers." onPress={() => router.push('/research')}>
-        {({ pressed }) => (
-          <View
-            style={{
-              backgroundColor: t.surface,
-              borderRadius: radii.panel,
-              borderWidth: 1,
-              borderColor: t.border,
-              padding: 18,
-              gap: 6,
-              overflow: 'hidden',
-              opacity: pressed ? 0.92 : 1,
-            }}
-          >
-            <NavyGlow height={160} color={t.primary} />
-            <Overline color={t.lavender}>The evidence</Overline>
-            <Text style={[type.section, { color: t.text, fontSize: 20 }]}>Don’t take our word for it</Text>
-            <Text style={[type.caption, { color: t.muted }]}>
-              Every game and tool, linked to the peer-reviewed papers behind it, with an honest rating of how strong the evidence is.
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
-              <Text style={{ color: t.lavender, fontFamily: fonts.semibold, fontSize: 14 }}>Read the research</Text>
-              <Icon name="arrow" size={16} color={t.lavender} />
+      <MoreDoor title="What each door holds" summary="The evidence, the four-week programmes, the memory courses and the Rafi Programme, in a little more detail.">
+        <Pressable accessibilityRole="button" accessibilityLabel="The evidence. Every game and tool linked to its peer-reviewed papers." onPress={() => router.push('/research')}>
+          {({ pressed }) => (
+            <View
+              style={{
+                backgroundColor: t.surface,
+                borderRadius: radii.panel,
+                borderWidth: 1,
+                borderColor: t.border,
+                padding: 18,
+                gap: 6,
+                overflow: 'hidden',
+                opacity: pressed ? 0.92 : 1,
+              }}
+            >
+              <NavyGlow height={160} color={t.primary} />
+              <Overline color={t.lavender}>The evidence</Overline>
+              <Text style={[type.section, { color: t.text, fontSize: 20 }]}>Don’t take our word for it</Text>
+              <Text style={[type.caption, { color: t.muted }]}>
+                Every game and tool, linked to the peer-reviewed papers behind it, with an honest rating of how strong the evidence is.
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                <Text style={{ color: t.lavender, fontFamily: fonts.semibold, fontSize: 14 }}>Read the research</Text>
+                <Icon name="arrow" size={16} color={t.lavender} />
+              </View>
             </View>
-          </View>
-        )}
-      </Pressable>
+          )}
+        </Pressable>
 
-      <EntryCard
-        overline="Four-week programmes"
-        title="A month with a purpose"
-        detail="Faster Thinking, Memory Foundations, Steady Focus or The Whole Brain: one goal, weekly targets, tracked for you."
-        href="/programmes"
-        icon="target"
-        colour={t.gold}
-        cta="Choose a programme"
-      />
+        <EntryCard
+          overline="Four-week programmes"
+          title="A month with a purpose"
+          detail="Faster Thinking, Memory Foundations, Steady Focus or The Whole Brain: one goal, weekly targets, tracked for you."
+          href="/programmes"
+          icon="target"
+          colour={t.gold}
+          cta="Choose a programme"
+        />
 
-      <EntryCard
-        overline="Memory courses"
-        title="Remember what matters"
-        detail="The Memory Palace, and Remember for Good with your own recall deck. Short lessons with practice built in."
-        href="/courses"
-        icon="book"
-        colour={t.teal}
-        cta="Open the courses"
-      />
+        <EntryCard
+          overline="Memory courses"
+          title="Remember what matters"
+          detail="The Memory Palace, and Remember for Good with your own recall deck. Short lessons with practice built in."
+          href="/courses"
+          icon="book"
+          colour={t.teal}
+          cta="Open the courses"
+        />
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/rafi')}>
-        {({ pressed }) => (
-          <View
-            style={{
-              backgroundColor: t.surface,
-              borderRadius: radii.panel,
-              borderWidth: 1,
-              borderColor: t.border,
-              padding: 18,
-              gap: 6,
-              overflow: 'hidden',
-              opacity: pressed ? 0.92 : 1,
-            }}
-          >
-            <NavyGlow height={160} color={t.gold} />
-            <Overline color={t.gold}>The Rafi Programme</Overline>
-            <Text style={[type.section, { color: t.text, fontSize: 20 }]}>Protect your brain for life</Text>
-            <Text style={[type.caption, { color: t.muted }]}>The 14 changeable dementia risk factors, turned into your personal plan.</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
-              <Text style={{ color: t.gold, fontFamily: fonts.semibold, fontSize: 14 }}>Open your plan</Text>
-              <Icon name="arrow" size={16} color={t.gold} />
+        <Pressable accessibilityRole="button" onPress={() => router.push('/rafi')}>
+          {({ pressed }) => (
+            <View
+              style={{
+                backgroundColor: t.surface,
+                borderRadius: radii.panel,
+                borderWidth: 1,
+                borderColor: t.border,
+                padding: 18,
+                gap: 6,
+                overflow: 'hidden',
+                opacity: pressed ? 0.92 : 1,
+              }}
+            >
+              <NavyGlow height={160} color={t.gold} />
+              <Overline color={t.gold}>The Rafi Programme</Overline>
+              <Text style={[type.section, { color: t.text, fontSize: 20 }]}>Protect your brain for life</Text>
+              <Text style={[type.caption, { color: t.muted }]}>The 14 changeable dementia risk factors, turned into your personal plan.</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                <Text style={{ color: t.gold, fontFamily: fonts.semibold, fontSize: 14 }}>Open your plan</Text>
+                <Icon name="arrow" size={16} color={t.gold} />
+              </View>
             </View>
-          </View>
-        )}
-      </Pressable>
-
+          )}
+        </Pressable>
+      </MoreDoor>
     </Screen>
   );
 }

@@ -62,26 +62,21 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
           </View>
         ) : null}
       </View>
-      <View style={{ alignItems: 'center' }}>
-        <BrainMap bySkill={now.bySkill} size={compact ? 230 : 300} calm={state.settings.visuals === 'minimal'} />
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {SKILL_LIST.map((s) => (
-          <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexBasis: '46%', flexGrow: 1 }}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: GLOW[s] }} />
-            <Text style={{ color: '#D7DCF5', fontSize: 13, flex: 1 }}>{SKILLS[s].name}</Text>
-            <Text style={{ color: '#F3EFE8', fontFamily: 'Inter_500Medium', fontSize: 13, fontVariant: ['tabular-nums'] }}>
-              {measured.has(s) ? Math.round((now.bySkill[s] * MAX_SHARPNESS) / SKILL_LIST.length) : '–'}
-            </Text>
-          </View>
-        ))}
-      </View>
-      {!compact && history.length > 1 ? (
-        <View style={{ gap: 6 }}>
-          <Text style={{ color: '#8C97C9', fontSize: 12, fontFamily: 'Inter_500Medium' }}>SCORE BY DAY</Text>
-          <Spark values={history.map((h) => h.value)} color={GOLD} label="Brain sharpness by day" />
+      {/* The map and the four skills side by side, so the card stays about half a screen tall. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <BrainMap bySkill={now.bySkill} size={compact ? 150 : 170} calm={state.settings.visuals === 'minimal'} />
+        <View style={{ flex: 1, gap: 10 }}>
+          {SKILL_LIST.map((s) => (
+            <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: GLOW[s] }} />
+              <Text style={{ color: '#D7DCF5', fontSize: 12.5, flex: 1 }} numberOfLines={2}>{SKILLS[s].name}</Text>
+              <Text style={{ color: '#F3EFE8', fontFamily: 'Inter_500Medium', fontSize: 13, fontVariant: ['tabular-nums'] }}>
+                {measured.has(s) ? Math.round((now.bySkill[s] * MAX_SHARPNESS) / SKILL_LIST.length) : '–'}
+              </Text>
+            </View>
+          ))}
         </View>
-      ) : null}
+      </View>
       <Text style={{ color: '#8C97C9', fontSize: 13, lineHeight: 19 }}>
         {empty
           ? 'Every node lights up as you level up. Finish your first workout to switch it on.'
@@ -92,9 +87,15 @@ export function SharpnessCard({ compact }: { compact?: boolean }) {
       {!compact ? (
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} hitSlop={6}>
           <Text style={{ color: GOLD, fontFamily: 'Inter_500Medium', fontSize: 14 }}>
-            {open ? 'Hide how this score is built ▲' : 'How this score is built ▼'}
+            {open ? 'Hide the detail ▲' : 'Score by day and how it is built ▼'}
           </Text>
         </Pressable>
+      ) : null}
+      {!compact && open && history.length > 1 ? (
+        <View style={{ gap: 6 }}>
+          <Text style={{ color: '#8C97C9', fontSize: 12, fontFamily: 'Inter_500Medium' }}>SCORE BY DAY</Text>
+          <Spark values={history.map((h) => h.value)} color={GOLD} label="Brain sharpness by day" />
+        </View>
       ) : null}
       {!compact && open ? <Breakdown measured={measured} bySkill={now.bySkill} /> : null}
     </View>

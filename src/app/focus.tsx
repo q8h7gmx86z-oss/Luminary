@@ -149,7 +149,6 @@ function TaskBreakdown() {
 
   return (
     <Card>
-      <Heading>Break it down</Heading>
       <Body muted>
         Starting is the hardest part. Split the task into steps, one per line, and make the first step so small you cannot fail it.
         Momentum does the rest.
@@ -204,7 +203,6 @@ function IfThenPlans() {
 
   return (
     <Card>
-      <Heading>When... then... plans</Heading>
       <Body muted>Tie an action to a cue you already hit every day. Across 94 tests in over 8,000 people, plans like this clearly improved follow-through, because the cue does the remembering.</Body>
       <ResearchLink id="when-then" />
       <Field label="When I..." value={when} onChangeText={setWhen} placeholder="finish breakfast" />
@@ -259,10 +257,10 @@ export default function Focus() {
           <Section title="Warm up your attention">
             <FocusTrackCard />
           </Section>
-          <Section title="Break it down">
+          <Section title="Break it down" fold summary="Split a task into small first steps">
             <TaskBreakdown />
           </Section>
-          <Section title="When... then... plans">
+          <Section title="When... then... plans" fold summary="Tie an action to a cue you already hit every day">
             <IfThenPlans />
           </Section>
           <Section title="Brain dump">

@@ -27,13 +27,13 @@ function GameCard({ game, width }: { game: GameId; width: number }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${info.name}, ${SKILLS[info.skill].name}, level ${level}`}
+      accessibilityLabel={`${info.name}, ${SKILLS[info.skill].name}, level ${level}${best > 0 ? `, best ${best}` : ''}`}
       disabled={!playable}
       onPress={() => router.push(`/play/${game}`)}
       style={({ pressed }) => ({
         width,
-        minHeight: 150,
-        padding: 14,
+        minHeight: 0,
+        padding: 12,
         borderRadius: 18,
         backgroundColor: t.surface,
         borderWidth: 1,
@@ -43,20 +43,23 @@ function GameCard({ game, width }: { game: GameId; width: number }) {
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <NavyGlow width={width} height={110} color={info.accent} />
-      <GameBadge game={game} size={36} />
-      <Text style={[type.label, { color: t.text, marginTop: 12 }]}>{info.name}</Text>
-      <Text style={{ color: info.accent, fontFamily: fonts.medium, fontSize: 12, marginTop: 2 }}>{SKILLS[info.skill].name}</Text>
-      <Text style={[type.caption, { color: t.muted, marginTop: 6, flex: 1 }]}>{playable ? info.tagline : 'Coming in the next update'}</Text>
+      <NavyGlow width={width} height={90} color={info.accent} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <GameBadge game={game} size={30} />
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={2} style={[type.label, { color: t.text, fontSize: 14.5, lineHeight: 18 }]}>{info.name}</Text>
+          <Text numberOfLines={1} style={{ color: info.accent, fontFamily: fonts.medium, fontSize: 11 }}>{SKILLS[info.skill].name}</Text>
+        </View>
+      </View>
+      <Text numberOfLines={2} style={[type.caption, { color: t.muted, marginTop: 8, fontSize: 12.5, lineHeight: 17, flex: 1 }]}>{playable ? info.tagline : 'Coming in the next update'}</Text>
       {playable ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
           <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(241, 240, 250, 0.08)', overflow: 'hidden' }}>
             <View style={{ width: `${Math.round((level / MAX_LEVEL) * 100)}%`, height: 4, backgroundColor: info.accent }} />
           </View>
-          <Text style={[type.caption, { color: t.muted, fontVariant: ['tabular-nums'] }]}>Lv {level}</Text>
+          <Text style={[type.caption, { color: t.muted, fontSize: 11.5, fontVariant: ['tabular-nums'] }]}>{best > 0 ? `Lv ${level} · ${best}` : `Lv ${level}`}</Text>
         </View>
       ) : null}
-      {best > 0 ? <Text style={{ color: t.muted, fontSize: 11, fontFamily: fonts.body, marginTop: 4, fontVariant: ['tabular-nums'] }}>Best {best}</Text> : null}
     </Pressable>
   );
 }
@@ -118,7 +121,7 @@ export default function Train() {
             note={r.note ? <Text style={[type.caption, { color: t.muted, marginTop: -4 }]}>{r.note}</Text> : undefined}
             items={r.games}
             keyOf={(g) => g}
-            itemWidth={150}
+            itemWidth={160}
             render={(g, w) => <GameCard game={g} width={w} />}
           />
         ))}
