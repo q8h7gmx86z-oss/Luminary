@@ -2,8 +2,8 @@ import { router, Stack } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
 import { QuoteCard, VERDICT_COLOR, VerdictChip } from '@/components/Research';
+import { MoreDoor, Shelf } from '@/components/lobby';
 import { Overline, Screen } from '@/components/ui';
 import { EVIDENCE, Evidence, PAPERS, Verdict, VERDICTS } from '@/content/research';
 import { radii, type, useTheme } from '@/lib/theme';
@@ -14,18 +14,15 @@ const GROUPS: { kind: Evidence['kind']; title: string }[] = [
   { kind: 'habit', title: 'Daily habits' },
 ];
 
-function Row({ e, last }: { e: Evidence; last: boolean }) {
+function EvidenceTile({ e, width }: { e: Evidence; width: number }) {
   const t = useTheme();
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${e.name}. ${VERDICTS[e.verdict].label}.`} onPress={() => router.push(`/research/${e.id}`)}>
       {({ pressed }) => (
-        <View style={{ paddingVertical: 14, gap: 6, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border, opacity: pressed ? 0.8 : 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={[type.label, { color: t.text, flex: 1 }]}>{e.name}</Text>
-            <Icon name="arrow" size={16} color={t.muted} />
-          </View>
+        <View style={{ width, minHeight: 168, padding: 14, gap: 8, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface }}>
+          <Text numberOfLines={2} style={[type.label, { color: t.text }]}>{e.name}</Text>
           <VerdictChip verdict={e.verdict} />
-          <Text style={[type.caption, { color: t.muted }]}>{e.why}</Text>
+          <Text numberOfLines={4} style={[type.caption, { color: t.muted, fontSize: 12.5, lineHeight: 17 }]}>{e.why}</Text>
         </View>
       )}
     </Pressable>
@@ -37,7 +34,7 @@ export default function ResearchHub() {
   const t = useTheme();
   const paperCount = Object.keys(PAPERS).length;
   return (
-    <Screen title="">
+    <Screen title="" width="lobby">
       <Stack.Screen options={{ title: 'The evidence' }} />
       <View style={{ gap: 6 }}>
         <Overline color={t.lavender}>The evidence</Overline>
@@ -50,8 +47,20 @@ export default function ResearchHub() {
         </Text>
       </View>
 
-      <QuoteCard id="cajal" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6 }} accessibilityLabel="Evidence ratings">
+        {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
+          <View key={v} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: VERDICT_COLOR[v] }} />
+            <Text style={[type.caption, { color: t.textSoft }]}>{VERDICTS[v].label}</Text>
+          </View>
+        ))}
+      </View>
 
+      {GROUPS.map((g) => (
+        <Shelf key={g.kind} title={g.title} items={EVIDENCE.filter((e) => e.kind === g.kind)} keyOf={(e) => e.id} itemWidth={200} render={(e, w) => <EvidenceTile e={e} width={w} />} />
+      ))}
+
+      <MoreDoor title="How to read the evidence" summary="What each rating means, and how science earns trust: peer review, trials, meta-analyses and the journals.">
       <View style={{ backgroundColor: t.surface, borderRadius: radii.panel, borderWidth: 1, borderColor: t.border, padding: 16, gap: 10 }}>
         <Overline>How to read the ratings</Overline>
         {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
@@ -78,17 +87,9 @@ export default function ResearchHub() {
         ))}
       </View>
 
-      {GROUPS.map((g) => {
-        const items = EVIDENCE.filter((e) => e.kind === g.kind);
-        return (
-          <View key={g.kind} style={{ backgroundColor: t.surface, borderRadius: radii.panel, borderWidth: 1, borderColor: t.border, paddingHorizontal: 16, paddingTop: 14 }}>
-            <Overline>{g.title}</Overline>
-            {items.map((e, i) => (
-              <Row key={e.id} e={e} last={i === items.length - 1} />
-            ))}
-          </View>
-        );
-      })}
+      </MoreDoor>
+
+      <QuoteCard id="cajal" />
 
       <Text style={[type.caption, { color: t.muted }]}>
         Luminary is a training app, not a medical device. Nothing here diagnoses or treats a condition. Talk to your GP about your own health.

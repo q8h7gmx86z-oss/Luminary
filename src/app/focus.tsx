@@ -4,6 +4,7 @@ import { Pressable, Text, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { ResearchLink } from '@/components/Research';
+import { ContentsChips, Section } from '@/components/contents';
 import { Body, Button, Card, Checkbox, Field, Heading, Overline, Screen } from '@/components/ui';
 import { formatClock, secondsLeft } from '@/lib/logic';
 import { useStore } from '@/lib/store';
@@ -239,7 +240,7 @@ export default function Focus() {
   const [running, setRunning] = useState(false);
   const onRunning = useCallback((r: boolean) => setRunning(r), []);
   return (
-    <Screen>
+    <Screen contents="manual">
       <View style={{ gap: 6 }}>
         <Overline>Focus</Overline>
         <Text accessibilityRole="header" style={[type.title, { color: t.text }]}>
@@ -249,13 +250,23 @@ export default function Focus() {
           {running ? 'Everything else is hidden until the block ends.' : 'A timer, a plan and nothing else competing for your attention.'}
         </Text>
       </View>
-      <VisualTimer onRunning={onRunning} />
+      {running ? null : <ContentsChips />}
+      <Section title="Focus timer">
+        <VisualTimer onRunning={onRunning} />
+      </Section>
       {running ? null : (
         <>
-          <FocusTrackCard />
-          <TaskBreakdown />
-          <IfThenPlans />
-          <EntryCard
+          <Section title="Warm up your attention">
+            <FocusTrackCard />
+          </Section>
+          <Section title="Break it down">
+            <TaskBreakdown />
+          </Section>
+          <Section title="When... then... plans">
+            <IfThenPlans />
+          </Section>
+          <Section title="Brain dump">
+            <EntryCard
             overline="Before sleep"
             title="Bedtime brain dump"
             detail="Five minutes, one specific to-do list. Unfinished tasks stop circling when they are written down."
@@ -263,7 +274,8 @@ export default function Focus() {
             icon="moon"
             colour={t.lavender}
             cta="Write tonight’s list"
-          />
+            />
+          </Section>
         </>
       )}
     </Screen>

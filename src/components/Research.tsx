@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { aboutSource, Evidence, evidenceFor, Paper, PAPERS, paperUrl, pubmedUrl, QUOTES, Verdict, VERDICTS } from '@/content/research';
 import { fonts, radii, type, useTheme } from '@/lib/theme';
 
+import { Section } from './contents';
 import { Icon } from './Icon';
 import { Overline } from './ui';
 
@@ -97,28 +98,35 @@ export function QuoteCard({ id }: { id: string }) {
 }
 
 /** The full evidence for one game or task: verdict, highlights, the honest part, papers and a quote. */
-export function EvidenceDetail({ evidence, showQuote = true }: { evidence: Evidence; showQuote?: boolean }) {
+/** On the evidence page each part is a section in the page's contents; inside a panel it is not. */
+function Part({ sections, title, gap, children }: { sections: boolean; title: string; gap: number; children: React.ReactNode }) {
+  return sections ? <Section title={title} style={{ gap }}>{children}</Section> : <View style={{ gap }}>{children}</View>;
+}
+
+export function EvidenceDetail({ evidence, showQuote = true, sections = false }: { evidence: Evidence; showQuote?: boolean; sections?: boolean }) {
   const t = useTheme();
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ gap: 8 }}>
+      <Part sections={sections} title="What the research found" gap={8}>
         {evidence.highlights.map((h, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: VERDICT_COLOR[evidence.verdict], marginTop: 8 }} />
             <Text style={[type.body, { color: t.text, flex: 1 }]}>{h}</Text>
           </View>
         ))}
-      </View>
-      <View style={{ backgroundColor: t.soft, borderRadius: radii.row, padding: 14, gap: 4 }}>
-        <Overline color={t.lavender}>The honest part</Overline>
-        <Text style={[type.caption, { color: t.text, fontSize: 13.5, lineHeight: 20 }]}>{evidence.limits}</Text>
-      </View>
-      <View style={{ gap: 10 }}>
+      </Part>
+      <Part sections={sections} title="The honest part" gap={0}>
+        <View style={{ backgroundColor: t.soft, borderRadius: radii.row, padding: 14, gap: 4 }}>
+          <Overline color={t.lavender}>The honest part</Overline>
+          <Text style={[type.caption, { color: t.text, fontSize: 13.5, lineHeight: 20 }]}>{evidence.limits}</Text>
+        </View>
+      </Part>
+      <Part sections={sections} title={evidence.papers.length === 1 ? 'The paper' : 'The papers'} gap={10}>
         <Overline>
           {evidence.papers.length} peer-reviewed {evidence.papers.length === 1 ? 'paper' : 'papers'}
         </Overline>
         {evidence.papers.map((id) => (PAPERS[id] ? <PaperCard key={id} paper={PAPERS[id]} /> : null))}
-      </View>
+      </Part>
       {showQuote && evidence.quote ? <QuoteCard id={evidence.quote} /> : null}
     </View>
   );

@@ -4,8 +4,9 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { CENTRES, networkLevels, SkillNetwork } from '@/components/SkillNetwork';
+import { DoorGrid, MoreDoor, Shelf } from '@/components/lobby';
 import { Body, Card, Heading, Overline, Screen } from '@/components/ui';
-import { lastNDays } from '@/lib/logic';
+import { dayKey, lastNDays } from '@/lib/logic';
 import { useStore } from '@/lib/store';
 import { fonts, radii, type, useTheme } from '@/lib/theme';
 import { GAMES, SKILLS } from '@/training/catalog';
@@ -192,6 +193,75 @@ function ThreeLevels() {
   );
 }
 
+/** One game in a skill's sideways row: badge, name, level and best. */
+function GameTile({ game, width }: { game: GameId; width: number }) {
+  const t = useTheme();
+  const { state } = useStore();
+  const rs = state.training.results.filter((r) => r.game === game);
+  const best = rs.length ? Math.max(...rs.map((r) => r.score)) : 0;
+  const info = GAMES[game];
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${info.name} details. ${rs.length ? `Level ${state.training.levels[game] ?? 1}, best ${best}` : 'Not played yet'}`}
+      onPress={() => router.push(`/stats/${game}`)}
+    >
+      {({ pressed }) => (
+        <View style={{ width, minHeight: 104, padding: 12, gap: 6, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface }}>
+          <GameBadge game={game} size={28} />
+          <Text numberOfLines={2} style={{ color: t.text, fontFamily: fonts.semibold, fontSize: 13.5 }}>{info.name}</Text>
+          <Text style={{ color: t.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{rs.length ? `Lv ${state.training.levels[game] ?? 1} · best ${best}` : 'Not played yet'}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** One skill in full: description, measures, daily trend. */
+function SkillDetail({ s }: { s: ReturnType<typeof skillSummaries>[number] }) {
+  const t = useTheme();
+  const sk = SKILLS[s.skill];
+  return (
+    <Card>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: sk.color }} />
+        <Text style={[type.section, { color: t.text, flex: 1 }]}>{sk.name}</Text>
+        <Text style={[type.number, { color: t.text }]}>
+          {s.skillScore}
+          <Text style={{ color: t.muted, fontSize: 13, fontFamily: fonts.body }}> / 100</Text>
+        </Text>
+      </View>
+      <Body muted>{sk.description}</Body>
+      {s.rounds > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Metric label="Top level" value={`${s.level}`} />
+          {s.recentAccuracy !== undefined ? <Metric label="Accuracy" value={`${Math.round(s.recentAccuracy * 100)}%`} hint="last 5 rounds" /> : null}
+          {s.consistency ? <Metric label="Consistency" value={s.consistency} hint="accuracy spread" /> : null}
+          {s.vsBaseline !== undefined ? (
+            <Metric
+              label="Vs your baseline"
+              value={`${s.vsBaseline > 0 ? '+' : ''}${s.vsBaseline} pts`}
+              hint={s.direction === 'improving' ? 'still climbing' : s.direction === 'dipping' ? 'recent dip' : 'holding steady'}
+              tone={s.vsBaseline > 0 ? 'good' : undefined}
+            />
+          ) : (
+            <Metric label="Vs your baseline" value="—" hint="after 6 rounds" />
+          )}
+          {s.rtNow ? (
+            <Metric
+              label="Response time"
+              value={`${s.rtNow} ms`}
+              hint={s.rtBaseline ? `${s.rtNow <= s.rtBaseline ? '−' : '+'}${Math.abs(s.rtNow - s.rtBaseline)} ms vs start` : 'recent rounds'}
+            />
+          ) : null}
+        </View>
+      ) : null}
+      <Spark values={s.trend.map((p) => p.value)} color={sk.color} label={`${sk.name} skill score by day`} />
+      <Text style={[type.caption, { color: t.muted }]}>{s.rounds === 0 ? 'No rounds yet.' : `${s.rounds} round${s.rounds === 1 ? '' : 's'} played`}</Text>
+    </Card>
+  );
+}
+
 export default function Progress() {
   const t = useTheme();
   const { state } = useStore();
@@ -199,9 +269,12 @@ export default function Progress() {
   const done = workoutsThisWeek(state.training.workouts, week);
   const summaries = skillSummaries(state.training.results, state.training.levels, (g) => GAMES[g].skill, Object.keys(SKILLS) as Skill[]);
   const totalRounds = state.training.results.length;
+  const lastTest = state.training.tests?.length ? state.training.tests[state.training.tests.length - 1] : undefined;
+  const benchmarks = state.training.benchmarks?.length ?? 0;
+  const lab = state.lab ?? [];
 
   return (
-    <Screen>
+    <Screen width="lobby">
       <View style={{ gap: 6 }}>
         <Overline>Your progress</Overline>
         <Text accessibilityRole="header" style={[type.title, { color: t.text }]}>
@@ -210,144 +283,96 @@ export default function Progress() {
         <Text style={[type.body, { color: t.muted }]}>Each skill has its own trend. Sharpness sums them up.</Text>
       </View>
 
+      <DoorGrid
+        doors={[
+          { label: 'Benchmark', icon: 'target', note: benchmarks ? `${benchmarks} taken` : 'Monthly', href: '/benchmark' },
+          { label: 'Personal Lab', icon: 'bulb', note: lab.length ? `${lab.length} run` : 'Experiments', href: '/lab' },
+          { label: 'Reasoning', icon: 'matrix', note: lastTest ? `${savedScore(lastTest)} / 100` : 'Assessment', href: '/iq' },
+          { label: 'Sleep & mood', icon: 'moon', note: 'Check in', href: state.sleeps[dayKey()] ? '/mood' : '/sleep' },
+        ]}
+      />
+
       <FourSkills />
-      <SharpnessCard />
-      <ThreeLevels />
-      <NetworkExplorer />
-      <WholeBrainCard />
-      <LabCard />
 
-      {state.training.tests?.length ? (
-        <Card>
-          <Heading>Reasoning Assessment</Heading>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-            <Text style={[type.metric, { color: t.text, fontSize: 40 }]}>{savedScore(state.training.tests[state.training.tests.length - 1])}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 16, borderRadius: radii.card, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Overline>This week</Overline>
+          <Text style={[type.caption, { color: t.text }]}>
+            {done >= WEEKLY_GOAL ? `${done} workouts. Goal reached.` : `${done} of ${WEEKLY_GOAL} workouts.`}{' '}
             <Text style={{ color: t.muted }}>
-              / 100 latest · {state.training.tests.length} attempt{state.training.tests.length === 1 ? '' : 's'}
+              All time {state.training.workouts.length} workouts, {totalRounds} rounds.
             </Text>
-          </View>
-          <Body muted>Experimental score for tracking your own reasoning over time. Not an IQ score. Retest monthly for a fair comparison.</Body>
-        </Card>
-      ) : null}
-
-      <Card>
-        <Heading>This week</Heading>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={`${done} workouts in the last seven days`}>
           {week.map((d) => {
             const did = state.training.workouts.includes(d);
             const label = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][new Date(d + 'T12:00').getDay()];
             return (
-              <View key={d} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-                <View
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 17,
-                    backgroundColor: did ? t.primary : 'transparent',
-                    borderWidth: did ? 0 : 1,
-                    borderColor: t.borderStrong,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {did ? <Icon name="check" size={16} color={t.bg} strokeWidth={2.4} /> : null}
+              <View key={d} style={{ alignItems: 'center', gap: 3 }}>
+                <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: did ? t.primary : 'transparent', borderWidth: did ? 0 : 1, borderColor: t.borderStrong, alignItems: 'center', justifyContent: 'center' }}>
+                  {did ? <Icon name="check" size={11} color={t.bg} strokeWidth={2.6} /> : null}
                 </View>
-                <Text style={{ color: t.muted, fontSize: 12, fontFamily: fonts.medium }}>{label}</Text>
+                <Text style={{ color: t.muted, fontSize: 9.5, fontFamily: fonts.medium }}>{label}</Text>
               </View>
             );
           })}
         </View>
-        <Body>
-          {done >= WEEKLY_GOAL
-            ? `${done} workouts this week. Goal reached.`
-            : `${done} of ${WEEKLY_GOAL} workouts this week.`}
-        </Body>
-        <Body muted>
-          All time: {state.training.workouts.length} workout{state.training.workouts.length === 1 ? '' : 's'} and {totalRounds} round
-          {totalRounds === 1 ? '' : 's'} played.
-        </Body>
-        <Body muted>
-          Research suggests about three sessions a week works as well as, or better than, training every day, so rest days are part of
-          the plan.
-        </Body>
-      </Card>
+      </View>
 
-      <InsightsCard />
+      <SharpnessCard />
 
-      {summaries.map((s) => {
-        const sk = SKILLS[s.skill];
-        return (
-          <Card key={s.skill}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: sk.color }} />
-              <Text style={[type.section, { color: t.text, flex: 1 }]}>{sk.name}</Text>
-              <Text style={[type.number, { color: t.text }]}>
-                {s.skillScore}
-                <Text style={{ color: t.muted, fontSize: 13, fontFamily: fonts.body }}> / 100</Text>
+      <View style={{ gap: 18 }}>
+        <Heading align="left">Game by game</Heading>
+        {summaries.map((s) => {
+          const sk = SKILLS[s.skill];
+          const games = (Object.keys(GAMES) as GameId[]).filter((g) => GAMES[g].skill === s.skill);
+          return (
+            <Shelf
+              key={s.skill}
+              title={`${sk.name}  ·  ${s.rounds ? s.skillScore : '—'}`}
+              name={sk.name}
+              colour={sk.color}
+              items={games}
+              keyOf={(g) => g}
+              itemWidth={132}
+              render={(g, w) => <GameTile game={g} width={w} />}
+            />
+          );
+        })}
+      </View>
+
+      <MoreDoor title="More of your progress" summary="Skill by skill in full, the skill map, three kinds of progress, sleep and mood, the whole brain, your lab and how to read your numbers.">
+        {summaries.map((s) => (
+          <SkillDetail key={s.skill} s={s} />
+        ))}
+        <NetworkExplorer />
+        <ThreeLevels />
+        {lastTest ? (
+          <Card>
+            <Heading>Reasoning Assessment</Heading>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+              <Text style={[type.metric, { color: t.text, fontSize: 40 }]}>{savedScore(lastTest)}</Text>
+              <Text style={{ color: t.muted }}>
+                / 100 latest · {state.training.tests!.length} attempt{state.training.tests!.length === 1 ? '' : 's'}
               </Text>
             </View>
-            <Body muted>{sk.description}</Body>
-            {s.rounds > 0 ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Metric label="Top level" value={`${s.level}`} />
-                {s.recentAccuracy !== undefined ? <Metric label="Accuracy" value={`${Math.round(s.recentAccuracy * 100)}%`} hint="last 5 rounds" /> : null}
-                {s.consistency ? <Metric label="Consistency" value={s.consistency} hint="accuracy spread" /> : null}
-                {s.vsBaseline !== undefined ? (
-                  <Metric
-                    label="Vs your baseline"
-                    value={`${s.vsBaseline > 0 ? '+' : ''}${s.vsBaseline} pts`}
-                    hint={s.direction === 'improving' ? 'still climbing' : s.direction === 'dipping' ? 'recent dip' : 'holding steady'}
-                    tone={s.vsBaseline > 0 ? 'good' : undefined}
-                  />
-                ) : (
-                  <Metric label="Vs your baseline" value="—" hint="after 6 rounds" />
-                )}
-                {s.rtNow ? (
-                  <Metric
-                    label="Response time"
-                    value={`${s.rtNow} ms`}
-                    hint={s.rtBaseline ? `${s.rtNow <= s.rtBaseline ? '−' : '+'}${Math.abs(s.rtNow - s.rtBaseline)} ms vs start` : 'recent rounds'}
-                  />
-                ) : null}
-              </View>
-            ) : null}
-            <Spark values={s.trend.map((p) => p.value)} color={sk.color} label={`${sk.name} skill score by day`} />
-            <View style={{ gap: 6 }}>
-              {(Object.keys(GAMES) as GameId[])
-                .filter((g) => GAMES[g].skill === s.skill)
-                .map((g) => {
-                  const rs = state.training.results.filter((r) => r.game === g);
-                  const best = rs.length ? Math.max(...rs.map((r) => r.score)) : 0;
-                  return (
-                    <Pressable
-                      key={g}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${GAMES[g].name} details`}
-                      onPress={() => router.push(`/stats/${g}`)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: radii.sm, borderWidth: 1, borderColor: t.border }}
-                    >
-                      <GameBadge game={g} size={28} />
-                      <Text style={{ color: t.text, flex: 1, fontFamily: fonts.semibold, fontSize: 14 }}>{GAMES[g].name}</Text>
-                      <Text style={{ color: t.muted, fontSize: 13, fontVariant: ['tabular-nums'] }}>
-                        {rs.length ? `Lv ${state.training.levels[g] ?? 1} · best ${best}` : 'Not played yet'}
-                      </Text>
-                      <Icon name="arrow" size={14} color={t.muted} />
-                    </Pressable>
-                  );
-                })}
-            </View>
-            <Text style={[type.caption, { color: t.muted }]}>
-              {s.rounds === 0 ? 'No rounds yet.' : `${s.rounds} round${s.rounds === 1 ? '' : 's'} played`}
-            </Text>
+            <Body muted>Experimental score for tracking your own reasoning over time. Not an IQ score. Retest monthly for a fair comparison.</Body>
           </Card>
-        );
-      })}
+        ) : null}
+        <InsightsCard />
+        <WholeBrainCard />
+        <LabCard />
+        <Body muted>
+          How to read your numbers. Skill score (out of 100): your level and accuracy over your last three rounds of that skill. Vs your
+          baseline: your skill score now minus your skill score over your first three rounds. Consistency: how much your accuracy varies between rounds. The bar
+          chart shows your daily average. {totalRounds > 0 ? '' : 'Finish a workout to see them fill in. '}These numbers describe how you perform
+          on Luminary’s games. They are not clinical measurements and they do not compare you with anyone else.
+        </Body>
+      </MoreDoor>
 
       <Body muted>
-        How to read your numbers. Skill score (out of 100): your level and accuracy over your last three rounds of that skill. Vs your
-        baseline: your skill score now minus your skill score over your first three rounds. Consistency: how much your accuracy varies between rounds. The bar
-        chart shows your daily average. {totalRounds > 0 ? '' : 'Finish a workout to see them fill in. '}These numbers describe how you perform
-        on Luminary’s games. They are not clinical measurements and they do not compare you with anyone else.
+        Research suggests about three sessions a week works as well as, or better than, training every day, so rest days are part of the plan.
       </Body>
     </Screen>
   );

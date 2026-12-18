@@ -49,3 +49,15 @@ FadeIn (fade and rise 10px over 0.7s; off under reduced motion).
 
 Calm, assured full sentences. Not chummy (no exclamation marks, emoji or slang), not cold. Greetings
 are simple ("Good evening.") followed by one specific, useful line. Show where figures come from.
+
+## Page length: lobbies and contents
+
+No page should scroll endlessly. Measured at iPhone 15 Pro size (393 × 852), main tabs fit in about 3 screens, and anything over about 4 is a problem.
+
+- **Lobbies** (the five tabs, The evidence, the Rafi Programme) use `<Screen width="lobby">`, which widens to 1000pt on iPad and desktop. Building blocks are in `src/components/lobby.tsx`:
+  - `DoorGrid`: the most important doors, as tiles (icon and name), 4 across on a phone, never one alone on the last row, fewer columns with very large text.
+  - `Shelf`: one category per row that swipes sideways, with "All N ›" that opens the row in place. Rows run to the screen edges.
+  - `MoreDoor`: one door that opens a page's secondary areas in place.
+  - Decorative content (quotes, long notes) goes at the foot. Content is never removed, only moved behind a door.
+- **Reading pages** wrap each part in `<Section title="…">` from `src/components/contents.tsx`. With 3 or more sections the page shows "On this page" chips under its title, and a floating Contents button after one screen of scrolling. From 1100pt wide (iPad landscape, desktop) the contents sit in the left margin with "Back to the top" instead. Sections register themselves; positions are measured on screen when a chip is tapped, so new sections need no wiring. Pages whose title is inside the content use `<Screen contents="manual">` and place `<ContentsChips />` under it.
+- Reading text stays at 700pt. Pure rules (columns, bleed, margin, scroll target) are in `src/lib/pagelayout.ts` and tested in `tests/pagelayout.test.ts`.
