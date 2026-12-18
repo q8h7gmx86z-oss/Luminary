@@ -8,7 +8,8 @@ import { GameBadge, NavyGlow } from '@/components/GameBadge';
 import { Icon, IconName } from '@/components/Icon';
 import { useCountUp } from '@/components/motion';
 import { networkLevels, SkillNetwork } from '@/components/SkillNetwork';
-import { Button, DoorCard, Eyebrow, Heading, Italic, Overline, Screen } from '@/components/ui';
+import { DoorGrid } from '@/components/lobby';
+import { Button, Eyebrow, Heading, Italic, Overline, Screen } from '@/components/ui';
 import { GLYPH } from '@/components/chrome';
 import { ARTICLES, HABITS } from '@/content/content';
 import { dayKey } from '@/lib/logic';
@@ -223,10 +224,6 @@ function Discovery() {
   );
 }
 
-function Tool({ glyph, label, detail, onPress, row }: { glyph: string; label: string; detail: string; onPress: () => void; row: boolean }) {
-  return <DoorCard glyph={glyph} name={label} description={detail} onPress={onPress} row={row} />;
-}
-
 export default function Today() {
   const { state } = useStore();
   const t = useTheme();
@@ -237,10 +234,9 @@ export default function Today() {
   const plan = useTodayPlan();
   const prefs = state.settings;
   const workedOut = state.training.workouts.includes(today);
-  const narrow = useWindowDimensions().width <= 560;
 
   return (
-    <Screen>
+    <Screen width="lobby">
       <View style={{ gap: 10, alignItems: 'center' }}>
         <Eyebrow>The cognitive performance studio</Eyebrow>
         <Text style={[type.subtitle, { color: t.muted, textAlign: 'center' }]}>{dateLine()}</Text>
@@ -253,6 +249,15 @@ export default function Today() {
             : `Today’s workout is ready: ${plan.length} tasks, about ${prefs.sessionMinutes} minutes, chosen from your recent results.`}
         </Italic>
       </View>
+
+      <DoorGrid
+        doors={[
+          { label: 'Focus', glyph: GLYPH.ring, note: 'Timer and plans', href: '/focus' },
+          { label: 'Check in', glyph: GLYPH.moon, note: checkedIn ? 'Done today' : 'Sleep and mood', href: state.sleeps[today] ? '/mood' : '/sleep' },
+          { label: 'Habits', glyph: GLYPH.star, note: `${habitsDone} of ${HABITS.length} today`, href: '/habits' },
+          { label: 'Brain dump', icon: 'words', note: 'Before sleep', href: '/dump' },
+        ]}
+      />
 
       <TodayBrief plan={plan} />
 
@@ -278,14 +283,6 @@ export default function Today() {
 
       <Discovery />
 
-      <View style={{ gap: 10 }}>
-        <Heading>Tools for today</Heading>
-        <View style={{ flexDirection: narrow ? 'column' : 'row', gap: 12 }}>
-          <Tool glyph="○" label="Focus" detail="Timer, tasks and plans" row={narrow} onPress={() => router.push('/focus')} />
-          <Tool glyph="☾" label="Check in" detail={checkedIn ? 'Done today' : 'Sleep and mood'} row={narrow} onPress={() => router.push(state.sleeps[today] ? '/mood' : '/sleep')} />
-          <Tool glyph="✦" label="Habits" detail={`${habitsDone} of ${HABITS.length} today`} row={narrow} onPress={() => router.push('/habits')} />
-        </View>
-      </View>
     </Screen>
   );
 }

@@ -57,6 +57,34 @@ export function PageContentsProvider({
   const [sections, setSections] = useState<SectionEntry[]>([]);
   const chipsRef = useRef<HostInstance | null>(null);
 
+  // Mount order is right on first render. When a section mounts later (a card that opens, data that
+  // arrives), re-read where each one sits on screen so the contents keep following the page.
+  const ids = sections.map((x) => x.id).join('|');
+  useEffect(() => {
+    if (sections.length < 2) return;
+    let live = true;
+    Promise.all(
+      sections.map(
+        (x) => new Promise<{ id: string; y: number }>((done) => {
+          const node = x.node.current;
+          if (!node) return done({ id: x.id, y: Number.MAX_SAFE_INTEGER });
+          node.measureInWindow((_x: number, y: number) => done({ id: x.id, y }));
+        }),
+      ),
+    ).then((ys) => {
+      if (!live) return;
+      const rank = new Map(ys.map((v) => [v.id, v.y]));
+      setSections((list) => {
+        const next = [...list].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0) || a.order - b.order);
+        return next.every((v, i) => v === list[i]) ? list : next;
+      });
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids]);
+
   const register = useCallback((entry: SectionEntry) => {
     setSections((list) => sortSections([...list.filter((s) => s.id !== entry.id), entry]));
     return () => setSections((list) => list.filter((s) => s.id !== entry.id));

@@ -2,7 +2,7 @@ import { Href, router } from 'expo-router';
 import React, { createContext, useContext, useState } from 'react';
 import { Pressable, PressableStateCallbackType, ScrollView, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 
-import { tileColumns } from '@/lib/pagelayout';
+import { balancedColumns, tileColumns } from '@/lib/pagelayout';
 import { fonts, radii, space, useTheme } from '@/lib/theme';
 
 import { Icon, IconName } from './Icon';
@@ -21,6 +21,7 @@ export const ColumnContext = createContext<{ width: number; bleed: number }>({ w
 export const useColumn = () => useContext(ColumnContext);
 
 export type Door = {
+  /** Short. A long single word can carry a soft hyphen (\u00AD) so it breaks cleanly on narrow tiles. */
   label: string;
   /** A line icon, or a glyph such as ✦. */
   icon?: IconName;
@@ -38,7 +39,7 @@ export type Door = {
 export function DoorGrid({ doors, phoneColumns = 4 }: { doors: Door[]; phoneColumns?: 3 | 4 }) {
   const { width } = useColumn();
   const { fontScale } = useWindowDimensions();
-  const cols = Math.min(doors.length, tileColumns(width, fontScale, phoneColumns));
+  const cols = balancedColumns(doors.length, tileColumns(width, fontScale, phoneColumns));
   const gap = 8;
   const tile = Math.floor((width - gap * (cols - 1)) / cols);
   return (
@@ -52,6 +53,9 @@ export function DoorGrid({ doors, phoneColumns = 4 }: { doors: Door[]; phoneColu
 
 function DoorTile({ door, width }: { door: Door; width: number }) {
   const t = useTheme();
+  // Large Dynamic Type: let names take a third line rather than cutting them off. Tiles have no
+  // fixed height, so they grow with the text.
+  const big = useWindowDimensions().fontScale >= 1.3;
   const colour = door.colour ?? t.gold;
   const go = door.onPress ?? (door.href ? () => router.push(door.href as Href) : undefined);
   return (
@@ -83,7 +87,7 @@ function DoorTile({ door, width }: { door: Door; width: number }) {
             ) : (
               <Text style={{ color: colour, fontSize: 21, lineHeight: 24, fontFamily: fonts.serif }}>{door.glyph ?? '✦'}</Text>
             )}
-            <Text numberOfLines={2} style={{ color: t.text, fontFamily: fonts.medium, fontSize: 12.5, lineHeight: 16, textAlign: 'center' }}>
+            <Text numberOfLines={big ? 3 : 2} style={{ color: t.text, fontFamily: fonts.medium, fontSize: 12.5, lineHeight: 16, textAlign: 'center' }}>
               {door.label}
             </Text>
             {door.note ? (
@@ -108,7 +112,7 @@ function RowHeader({ title, colour, action, actionA11y, onAction, expanded }: { 
         {title}
       </Text>
       {action && onAction ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={actionA11y ?? action} accessibilityState={{ expanded }} onPress={onAction} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={actionA11y ?? action} accessibilityState={{ expanded }} aria-expanded={expanded} onPress={onAction} hitSlop={10}>
           {(s) => (
             <Text style={{ color: (s as HoverState).hovered || s.pressed ? t.gold : t.silver, fontFamily: fonts.medium, fontSize: 13 }}>{action}</Text>
           )}
@@ -130,8 +134,11 @@ export function Shelf<T>({
   itemWidth = 148,
   colour,
   note,
+  name,
 }: {
   title: string;
+  /** What screen readers call the row, when the title carries extra figures. */
+  name?: string;
   items: T[];
   render: (item: T, width: number) => React.ReactNode;
   keyOf: (item: T) => string;
@@ -153,7 +160,7 @@ export function Shelf<T>({
         title={title}
         colour={colour}
         action={needsMore ? (open ? 'Show less' : `All ${items.length}  ›`) : undefined}
-        actionA11y={open ? `Show less of ${title}` : `Show all ${items.length} in ${title}`}
+        actionA11y={open ? `Show less of ${name ?? title}` : `Show all ${items.length} in ${name ?? title}`}
         expanded={open}
         onAction={() => setOpen((o) => !o)}
       />
@@ -172,7 +179,7 @@ export function Shelf<T>({
           showsHorizontalScrollIndicator={false}
           style={{ marginHorizontal: -bleed }}
           contentContainerStyle={{ paddingHorizontal: bleed, gap }}
-          accessibilityLabel={title}
+          accessibilityLabel={name ?? title}
         >
           {items.map((it) => (
             <View key={keyOf(it)} style={{ width: itemWidth }}>
@@ -191,7 +198,7 @@ export function MoreDoor({ title, summary, children, style }: { title: string; s
   const [open, setOpen] = useState(false);
   return (
     <View style={[{ gap: space.xl }, style]}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}. ${summary}`} onPress={() => setOpen((o) => !o)}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open} accessibilityLabel={`${title}. ${summary}`} onPress={() => setOpen((o) => !o)}>
         {(s) => {
           const hot = (s as HoverState).hovered || s.pressed;
           return (

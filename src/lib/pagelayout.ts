@@ -51,6 +51,16 @@ export function tileColumns(columnWidth: number, fontScale = 1, phoneColumns: 3 
 }
 
 /**
+ * How many tiles to put in a row: never more than fit, and never a lone tile on the last row.
+ * Four doors on a narrow phone become two rows of two rather than three and one.
+ */
+export function balancedColumns(count: number, maxColumns: number): number {
+  if (count <= maxColumns) return Math.max(1, count);
+  const rows = Math.ceil(count / maxColumns);
+  return Math.ceil(count / rows);
+}
+
+/**
  * The content column for a window: its width, and how far a sideways row must reach past it on
  * each side to run to the screen edges.
  */

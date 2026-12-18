@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { AuraNote } from '@/aura/Aura';
 import { researchLine } from '@/aura/script';
+import { ContentsChips } from '@/components/contents';
 import { EvidenceDetail, VerdictChip } from '@/components/Research';
 import { Body, Overline, Screen } from '@/components/ui';
 import { evidenceFor } from '@/content/research';
@@ -23,7 +24,7 @@ export default function ResearchDetail() {
     );
   }
   return (
-    <Screen>
+    <Screen contents="manual">
       <Stack.Screen options={{ title: 'The evidence' }} />
       <View style={{ gap: 8 }}>
         <Overline color={t.lavender}>{KIND[e.kind]} · The research</Overline>
@@ -33,8 +34,9 @@ export default function ResearchDetail() {
         <VerdictChip verdict={e.verdict} />
         <Text style={[type.body, { color: t.muted }]}>{e.why}</Text>
       </View>
+      <ContentsChips />
       <AuraNote line={researchLine(e.verdict, e.papers.length)} ask={`the research on ${e.name}`} />
-      <EvidenceDetail evidence={e} />
+      <EvidenceDetail evidence={e} sections />
     </Screen>
   );
 }

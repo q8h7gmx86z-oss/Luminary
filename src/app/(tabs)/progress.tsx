@@ -331,6 +331,7 @@ export default function Progress() {
             <Shelf
               key={s.skill}
               title={`${sk.name}  ·  ${s.rounds ? s.skillScore : '—'}`}
+              name={sk.name}
               colour={sk.color}
               items={games}
               keyOf={(g) => g}

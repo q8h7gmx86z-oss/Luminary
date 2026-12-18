@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { NavyGlow } from '@/components/GameBadge';
 import { Icon } from '@/components/Icon';
+import { DoorGrid, Shelf } from '@/components/lobby';
 import { Overline, Screen } from '@/components/ui';
 import { ARTICLES } from '@/content/content';
 import { fonts, radii, type, useTheme } from '@/lib/theme';
@@ -18,7 +19,7 @@ function minutes(body: string[]): number {
 export default function Discover() {
   const t = useTheme();
   return (
-    <Screen>
+    <Screen width="lobby">
       <View style={{ gap: 6 }}>
         <Overline>The Brain Observatory</Overline>
         <Text accessibilityRole="header" style={[type.title, { color: t.text }]}>
@@ -26,6 +27,39 @@ export default function Discover() {
         </Text>
         <Text style={[type.body, { color: t.muted }]}>How the mind works, why each task is built the way it is, and what the evidence really says. Every claim is sourced.</Text>
       </View>
+
+      <DoorGrid
+        doors={[
+          { label: 'The evidence', icon: 'search', note: 'Every paper', href: '/research' },
+          { label: 'Programmes', icon: 'target', note: 'Four weeks', href: '/programmes' },
+          { label: 'Memory courses', icon: 'book', note: 'Lessons', href: '/courses' },
+          { label: 'Rafi Programme', glyph: '✦', note: 'Your plan', href: '/rafi' },
+        ]}
+      />
+
+      <Shelf
+        title="Read"
+        items={ARTICLES}
+        keyOf={(a) => a.id}
+        itemWidth={220}
+        render={(a, w) => (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`${a.title}. ${minutes(a.body)} minute read.`}
+            onPress={() => router.push(`/article/${a.id}`)}
+          >
+            {({ pressed }) => (
+              <View style={{ width: w, minHeight: 176, padding: 14, gap: 8, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface }}>
+                <Text style={[type.section, { color: t.text, fontSize: 16.5, lineHeight: 22 }]} numberOfLines={3}>{a.title}</Text>
+                <Text style={[type.caption, { color: t.muted, lineHeight: 18, flex: 1 }]} numberOfLines={3}>{a.summary}</Text>
+                <Text style={[type.overline, { color: t.muted, fontSize: 9.5 }]}>
+                  {minutes(a.body)} min read · {a.sources.length} {a.sources.length === 1 ? 'source' : 'sources'}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        )}
+      />
 
       <Pressable accessibilityRole="button" accessibilityLabel="The evidence. Every game and tool linked to its peer-reviewed papers." onPress={() => router.push('/research')}>
         {({ pressed }) => (
@@ -101,38 +135,6 @@ export default function Discover() {
         )}
       </Pressable>
 
-      <View>
-        {ARTICLES.map((a, i) => (
-          <Pressable
-            key={a.id}
-            accessibilityRole="link"
-            accessibilityLabel={`${a.title}. ${minutes(a.body)} minute read.`}
-            onPress={() => router.push(`/article/${a.id}`)}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              gap: 14,
-              paddingVertical: 16,
-              borderTopWidth: 1,
-              borderTopColor: t.border,
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: t.lavender, fontFamily: fonts.display, fontSize: 13, width: 22, marginTop: 3, fontVariant: ['tabular-nums'] }}>
-              {String(i + 1).padStart(2, '0')}
-            </Text>
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text style={[type.section, { color: t.text, fontSize: 16.5, lineHeight: 22 }]}>{a.title}</Text>
-              <Text style={[type.caption, { color: t.muted, lineHeight: 18 }]}>{a.summary}</Text>
-              <Text style={[type.overline, { color: t.muted, fontSize: 9.5, marginTop: 2 }]}>
-                {minutes(a.body)} min read · {a.sources.length} {a.sources.length === 1 ? 'source' : 'sources'}
-              </Text>
-            </View>
-            <View style={{ justifyContent: 'center' }}>
-              <Icon name="arrow" size={16} color={t.muted} />
-            </View>
-          </Pressable>
-        ))}
-      </View>
     </Screen>
   );
 }

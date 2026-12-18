@@ -3,11 +3,13 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Section } from '@/components/contents';
+import { Shelf } from '@/components/lobby';
 import { Body, Card, Heading, Screen } from '@/components/ui';
 import { FACTORS, recordFor, Stage, STAGES, Status, STATUS } from '@/content/rafi';
 import { GOLD, NAVY } from '@/lib/brand';
 import { useStore } from '@/lib/store';
-import { useTheme } from '@/lib/theme';
+import { radii, useTheme } from '@/lib/theme';
 
 
 const READS: { id: string; title: string }[] = [
@@ -26,6 +28,8 @@ export function StatusPill({ status }: { status: Status }) {
     </View>
   );
 }
+
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 /** Brain health and dementia prevention, named for Rafi. */
 export default function RafiProgramme() {
@@ -48,82 +52,95 @@ export default function RafiProgramme() {
         <Text style={{ color: GOLD, fontStyle: 'italic', fontSize: 14 }}>Named for Rafi, 1947–2025</Text>
       </View>
 
-      <Card>
-        <Heading>Read this first</Heading>
-        <Body>
-          The 45% is a population estimate. It means that if all 14 factors disappeared worldwide, about 45% of cases might be prevented or
-          delayed. It is not your personal risk, and it does not mean any one person can cut their own risk by 45%.
-        </Body>
-        <Body>
-          This plan is a record of what you are doing, not a risk score. Marking something as in place does not change a number about you,
-          because nobody can measure individual risk that way. What the evidence does say is that acting on these factors lowers risk across
-          large groups of people, and it is never too early or too late to start.
-        </Body>
-      </Card>
+      <Section title="Read this first">
+        <Card>
+          <Heading>Read this first</Heading>
+          <Body>
+            The 45% is a population estimate. It means that if all 14 factors disappeared worldwide, about 45% of cases might be prevented or
+            delayed. It is not your personal risk, and it does not mean any one person can cut their own risk by 45%.
+          </Body>
+          <Body>
+            This plan is a record of what you are doing, not a risk score. Marking something as in place does not change a number about you,
+            because nobody can measure individual risk that way. What the evidence does say is that acting on these factors lowers risk across
+            large groups of people, and it is never too early or too late to start.
+          </Body>
+        </Card>
+      </Section>
 
-      <Card>
-        <Heading>Your plan</Heading>
-        <Body muted>
-          {done} in place · {working} in progress · {FACTORS.length - done - working} not started
-        </Body>
-        <View style={{ height: 10, borderRadius: 5, backgroundColor: t.soft, flexDirection: 'row', overflow: 'hidden' }}>
-          <View style={{ backgroundColor: t.good, width: `${(done / FACTORS.length) * 100}%` }} />
-          <View style={{ backgroundColor: GOLD, width: `${(working / FACTORS.length) * 100}%` }} />
-        </View>
-      </Card>
+      <Section title="Your plan">
+        <Card>
+          <Heading>Your plan</Heading>
+          <Body muted>
+            {done} in place · {working} in progress · {FACTORS.length - done - working} not started
+          </Body>
+          <View style={{ height: 10, borderRadius: 5, backgroundColor: t.soft, flexDirection: 'row', overflow: 'hidden' }}>
+            <View style={{ backgroundColor: t.good, width: `${(done / FACTORS.length) * 100}%` }} />
+            <View style={{ backgroundColor: GOLD, width: `${(working / FACTORS.length) * 100}%` }} />
+          </View>
+        </Card>
+      </Section>
 
       {(Object.keys(STAGES) as Stage[]).map((stage) => (
-        <Card key={stage}>
+        <Section key={stage} title={STAGES[stage].name}>
           <Heading>{STAGES[stage].name}</Heading>
           <Body muted>{STAGES[stage].note}</Body>
-          {FACTORS.filter((f) => f.stage === stage).map((f) => {
-            const r = recordFor(f.id, state.rafiPlan, state.rafi);
-            return (
-              <Pressable
-                key={f.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${f.action}. ${STATUS[r.status].label}. Linked to ${f.share}% of cases worldwide.`}
-                onPress={() => router.push(`/rafi/${f.id}`)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: t.bg }}
-              >
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 16 }}>{f.action}</Text>
-                  <Text style={{ color: t.muted, fontSize: 13 }}>
-                    {f.factor} · {f.share}% of cases worldwide
+          <Shelf
+            title={plural(FACTORS.filter((f) => f.stage === stage).length, 'factor')}
+            name={STAGES[stage].name}
+            items={FACTORS.filter((f) => f.stage === stage)}
+            keyOf={(f) => f.id}
+            itemWidth={170}
+            render={(f, w) => {
+              const r = recordFor(f.id, state.rafiPlan, state.rafi);
+              return (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`${f.action}. ${STATUS[r.status].label}. Linked to ${f.share}% of cases worldwide.`}
+                  onPress={() => router.push(`/rafi/${f.id}`)}
+                  style={({ pressed }) => ({ width: w, minHeight: 142, gap: 6, padding: 12, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface })}
+                >
+                  <Text numberOfLines={3} style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 20 }}>{f.action}</Text>
+                  <Text style={{ color: t.muted, fontSize: 12.5, flex: 1 }}>
+                    {f.factor} · {f.share}% of cases
                     {r.log.length ? ` · ${r.log.length} note${r.log.length === 1 ? '' : 's'}` : ''}
                   </Text>
-                </View>
-                <StatusPill status={r.status} />
-                <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 18 }}>›</Text>
-              </Pressable>
-            );
-          })}
-        </Card>
+                  <View style={{ alignSelf: 'flex-start' }}>
+                    <StatusPill status={r.status} />
+                  </View>
+                </Pressable>
+              );
+            }}
+          />
+        </Section>
       ))}
 
-      <Card>
-        <Heading>Where your training fits</Heading>
-        <Body>
-          Brain training is one lever, not the whole plan. In the ACTIVE trial, people who did speed training had a 29% lower dementia risk
-          ten years later. In the FINGER trial, combining exercise, diet, brain training and heart checks protected thinking skills over two
-          years.
-        </Body>
-        <Body>Your daily workout covers the training. The plan above covers the rest. Do both.</Body>
-      </Card>
+      <Section title="Where your training fits">
+        <Card>
+          <Heading>Where your training fits</Heading>
+          <Body>
+            Brain training is one lever, not the whole plan. In the ACTIVE trial, people who did speed training had a 29% lower dementia risk
+            ten years later. In the FINGER trial, combining exercise, diet, brain training and heart checks protected thinking skills over two
+            years.
+          </Body>
+          <Body>Your daily workout covers the training. The plan above covers the rest. Do both.</Body>
+        </Card>
+      </Section>
 
-      <Card>
-        <Heading>The science</Heading>
-        {READS.map((r) => (
-          <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/article/${r.id}`)} hitSlop={6}>
-            <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 16, paddingVertical: 4 }}>{r.title} →</Text>
+      <Section title="The science">
+        <Card>
+          <Heading>The science</Heading>
+          {READS.map((r) => (
+            <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/article/${r.id}`)} hitSlop={6}>
+              <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 16, paddingVertical: 4 }}>{r.title} →</Text>
+            </Pressable>
+          ))}
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://doi.org/10.1016/S0140-6736(24)01296-0')}>
+            <Text style={{ color: t.muted, textDecorationLine: 'underline', fontSize: 14 }}>
+              Livingston et al. 2024, Lancet Commission on dementia
+            </Text>
           </Pressable>
-        ))}
-        <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://doi.org/10.1016/S0140-6736(24)01296-0')}>
-          <Text style={{ color: t.muted, textDecorationLine: 'underline', fontSize: 14 }}>
-            Livingston et al. 2024, Lancet Commission on dementia
-          </Text>
-        </Pressable>
-      </Card>
+        </Card>
+      </Section>
     </Screen>
   );
 }
