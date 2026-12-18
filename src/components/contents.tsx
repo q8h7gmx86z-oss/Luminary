@@ -212,7 +212,7 @@ export function ContentsChips() {
             onPress={() => page.scrollToSection(s.id)}
             hitSlop={4}
             style={({ pressed }) => ({
-              minHeight: 32,
+              minHeight: 40,
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: radii.chip,
@@ -244,7 +244,7 @@ export function FloatingContents({ visible, bottom }: { visible: boolean; bottom
         position: 'absolute',
         right: 16,
         bottom,
-        minHeight: 40,
+        minHeight: 44,
         paddingHorizontal: 16,
         borderRadius: radii.chip,
         borderWidth: 1,

@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { GameBadge, NavyGlow } from '@/components/GameBadge';
 import { Icon } from '@/components/Icon';
-import { DoorGrid, MoreDoor, Shelf } from '@/components/lobby';
+import { cardLook, DoorGrid, MoreDoor, Shelf } from '@/components/lobby';
 import { Overline, Screen } from '@/components/ui';
 import { savedScore } from '@/iq/items';
 import { useStore } from '@/lib/store';
@@ -30,18 +30,7 @@ function GameCard({ game, width }: { game: GameId; width: number }) {
       accessibilityLabel={`${info.name}, ${SKILLS[info.skill].name}, level ${level}${best > 0 ? `, best ${best}` : ''}`}
       disabled={!playable}
       onPress={() => router.push(`/play/${game}`)}
-      style={({ pressed }) => ({
-        width,
-        minHeight: 0,
-        padding: 12,
-        borderRadius: 18,
-        backgroundColor: t.surface,
-        borderWidth: 1,
-        borderColor: t.border,
-        overflow: 'hidden',
-        opacity: playable ? (pressed ? 0.85 : 1) : 0.5,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      })}
+      style={({ pressed }) => [cardLook(t, pressed), { width, padding: 12, overflow: 'hidden', opacity: playable ? 1 : 0.5 }]}
     >
       <NavyGlow width={width} height={90} color={info.accent} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -158,7 +147,7 @@ export default function Train() {
       </MoreDoor>
 
       <Pressable accessibilityRole="link" onPress={() => router.push('/preferences')} hitSlop={8}>
-        <Text style={{ color: t.lavender, fontFamily: fonts.medium, fontSize: 14, textAlign: 'center' }}>Set your goal, pace, untimed mode and more</Text>
+        <Text style={[type.link, { color: t.silver, textAlign: 'center' }]}>Set your goal, pace, untimed mode and more</Text>
       </Pressable>
     </Screen>
   );

@@ -29,6 +29,8 @@ export type Door = {
   colour?: string;
   /** A short status under the name, such as "2 of 5". */
   note?: string;
+  /** One line on what is behind the door. Doors with descriptions lay out as rows. */
+  description?: string;
   href?: Href;
   onPress?: () => void;
   /** What VoiceOver says, if the label alone is not enough. */
@@ -39,6 +41,18 @@ export type Door = {
 export function DoorGrid({ doors, phoneColumns = 4 }: { doors: Door[]; phoneColumns?: 3 | 4 }) {
   const { width } = useColumn();
   const { fontScale } = useWindowDimensions();
+  if (doors.some((d) => d.description)) {
+    // Described doors: one clear row each on a phone, two across on wide screens.
+    const cols = width >= 560 && fontScale < 1.35 ? 2 : 1;
+    const w = Math.floor((width - 10 * (cols - 1)) / cols);
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {doors.map((d) => (
+          <DoorRow key={d.label} door={d} width={w} />
+        ))}
+      </View>
+    );
+  }
   const cols = balancedColumns(doors.length, tileColumns(width, fontScale, phoneColumns));
   const gap = 8;
   const tile = Math.floor((width - gap * (cols - 1)) / cols);
@@ -73,10 +87,7 @@ function DoorTile({ door, width }: { door: Door; width: number }) {
               minHeight: 78,
               paddingVertical: 12,
               paddingHorizontal: 6,
-              borderRadius: radii.card,
-              borderWidth: 1,
-              borderColor: hot ? t.gold : t.cardLine,
-              backgroundColor: hot ? t.brandHover : t.brandCard,
+              ...cardLook(t, Boolean(hot)),
               alignItems: 'center',
               justifyContent: 'center',
               gap: 7,
@@ -102,6 +113,53 @@ function DoorTile({ door, width }: { door: Door; width: number }) {
   );
 }
 
+/** The shared look of every card in a lobby: brand navy fill, a fine gold line, gold when touched. */
+export function cardLook(t: ReturnType<typeof useTheme>, hot: boolean): ViewStyle {
+  return {
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: hot ? t.gold : t.cardLine,
+    backgroundColor: hot ? t.brandHover : t.brandCard,
+  };
+}
+
+function DoorRow({ door, width }: { door: Door; width: number }) {
+  const t = useTheme();
+  const colour = door.colour ?? t.gold;
+  const go = door.onPress ?? (door.href ? () => router.push(door.href as Href) : undefined);
+  return (
+    <Pressable
+      accessibilityRole={door.href ? 'link' : 'button'}
+      accessibilityLabel={door.a11y ?? [door.label, door.description, door.note].filter(Boolean).join('. ')}
+      onPress={go}
+      style={{ width }}
+    >
+      {(s) => {
+        const hot = Boolean((s as HoverState).hovered || s.pressed);
+        return (
+          <View style={[cardLook(t, hot), { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 12, paddingHorizontal: 16 }]}>
+            <View style={{ width: 28, alignItems: 'center' }}>
+              {door.icon ? (
+                <Icon name={door.icon} size={22} color={colour} strokeWidth={1.6} />
+              ) : (
+                <Text style={{ color: colour, fontSize: 21, lineHeight: 24, fontFamily: fonts.serif }}>{door.glyph ?? '✦'}</Text>
+              )}
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                <Text style={{ flex: 1, color: t.text, fontFamily: fonts.medium, fontSize: 15 }}>{door.label}</Text>
+                {door.note ? <Text style={{ color: t.textMuted, fontFamily: fonts.body, fontSize: 12 }}>{door.note}</Text> : null}
+              </View>
+              {door.description ? <Text style={{ color: t.textSoft, fontFamily: fonts.body, fontSize: 13, lineHeight: 18 }}>{door.description}</Text> : null}
+            </View>
+            <Icon name="arrow" size={15} color={t.textMuted} />
+          </View>
+        );
+      }}
+    </Pressable>
+  );
+}
+
 /** A heading with an optional link on the right. */
 function RowHeader({ title, colour, action, actionA11y, onAction, expanded }: { title: string; colour?: string; action?: string; actionA11y?: string; onAction?: () => void; expanded?: boolean }) {
   const t = useTheme();
@@ -112,7 +170,7 @@ function RowHeader({ title, colour, action, actionA11y, onAction, expanded }: { 
         {title}
       </Text>
       {action && onAction ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={actionA11y ?? action} accessibilityState={{ expanded }} aria-expanded={expanded} onPress={onAction} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={actionA11y ?? action} accessibilityState={{ expanded }} aria-expanded={expanded} onPress={onAction} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}>
           {(s) => (
             <Text style={{ color: (s as HoverState).hovered || s.pressed ? t.gold : t.silver, fontFamily: fonts.medium, fontSize: 13 }}>{action}</Text>
           )}

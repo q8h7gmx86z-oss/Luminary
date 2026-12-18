@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Section } from '@/components/contents';
 import { Shelf } from '@/components/lobby';
+import { cardLook } from '@/components/lobby';
 import { Body, Card, Heading, Screen } from '@/components/ui';
 import { FACTORS, recordFor, Stage, STAGES, Status, STATUS } from '@/content/rafi';
 import { GOLD, NAVY } from '@/lib/brand';
@@ -96,7 +97,7 @@ export default function RafiProgramme() {
                   accessibilityRole="link"
                   accessibilityLabel={`${f.action}. ${STATUS[r.status].label}. Linked to ${f.share}% of cases worldwide.`}
                   onPress={() => router.push(`/rafi/${f.id}`)}
-                  style={({ pressed }) => ({ width: w, minHeight: 142, gap: 6, padding: 12, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface })}
+                  style={({ pressed }) => [cardLook(t, pressed), { width: w, minHeight: 142, gap: 6, padding: 12 }]}
                 >
                   <Text numberOfLines={3} style={{ color: t.text, fontFamily: 'Inter_500Medium', fontSize: 15, lineHeight: 20 }}>{f.action}</Text>
                   <Text style={{ color: t.muted, fontSize: 12.5, flex: 1 }}>
@@ -130,7 +131,7 @@ export default function RafiProgramme() {
           <Heading>The science</Heading>
           {READS.map((r) => (
             <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/article/${r.id}`)} hitSlop={6}>
-              <Text style={{ color: t.primary, fontFamily: 'Inter_500Medium', fontSize: 16, paddingVertical: 4 }}>{r.title} →</Text>
+              <Text style={{ color: t.silver, fontFamily: 'Inter_500Medium', fontSize: 15, paddingVertical: 6, textDecorationLine: 'underline' }}>{r.title}</Text>
             </Pressable>
           ))}
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://doi.org/10.1016/S0140-6736(24)01296-0')}>
