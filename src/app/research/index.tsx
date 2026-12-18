@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { QuoteCard, VERDICT_COLOR, VerdictChip } from '@/components/Research';
 import { MoreDoor, Shelf } from '@/components/lobby';
+import { cardLook } from '@/components/lobby';
 import { Overline, Screen } from '@/components/ui';
 import { EVIDENCE, Evidence, PAPERS, Verdict, VERDICTS } from '@/content/research';
 import { radii, type, useTheme } from '@/lib/theme';
@@ -19,7 +20,7 @@ function EvidenceTile({ e, width }: { e: Evidence; width: number }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${e.name}. ${VERDICTS[e.verdict].label}.`} onPress={() => router.push(`/research/${e.id}`)}>
       {({ pressed }) => (
-        <View style={{ width, minHeight: 168, padding: 14, gap: 8, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface }}>
+        <View style={[cardLook(t, pressed), { width, minHeight: 168, padding: 14, gap: 8 }]}>
           <Text numberOfLines={2} style={[type.label, { color: t.text }]}>{e.name}</Text>
           <VerdictChip verdict={e.verdict} />
           <Text numberOfLines={4} style={[type.caption, { color: t.muted, fontSize: 12.5, lineHeight: 17 }]}>{e.why}</Text>

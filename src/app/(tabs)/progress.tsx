@@ -5,6 +5,7 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { CENTRES, networkLevels, SkillNetwork } from '@/components/SkillNetwork';
 import { DoorGrid, MoreDoor, Shelf } from '@/components/lobby';
+import { cardLook } from '@/components/lobby';
 import { Body, Card, Heading, Overline, Screen } from '@/components/ui';
 import { dayKey, lastNDays } from '@/lib/logic';
 import { useStore } from '@/lib/store';
@@ -207,7 +208,7 @@ function GameTile({ game, width }: { game: GameId; width: number }) {
       onPress={() => router.push(`/stats/${game}`)}
     >
       {({ pressed }) => (
-        <View style={{ width, minHeight: 104, padding: 12, gap: 6, borderRadius: radii.card, borderWidth: 1, borderColor: pressed ? t.gold : t.border, backgroundColor: t.surface }}>
+        <View style={[cardLook(t, pressed), { width, minHeight: 104, padding: 12, gap: 6 }]}>
           <GameBadge game={game} size={28} />
           <Text numberOfLines={2} style={{ color: t.text, fontFamily: fonts.semibold, fontSize: 13.5 }}>{info.name}</Text>
           <Text style={{ color: t.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{rs.length ? `Lv ${state.training.levels[game] ?? 1} · best ${best}` : 'Not played yet'}</Text>

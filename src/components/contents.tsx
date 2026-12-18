@@ -16,7 +16,14 @@ import { fonts, radii, space, useTheme } from '@/lib/theme';
 
 type Measurable = Pick<HostInstance, 'measureInWindow'>;
 
-export type SectionEntry = { id: string; title: string; order: number; node: React.RefObject<HostInstance | null> };
+export type SectionEntry = {
+  id: string;
+  title: string;
+  order: number;
+  node: React.RefObject<HostInstance | null>;
+  /** Opens a folded section before the page scrolls to it. */
+  reveal?: () => void;
+};
 
 type PageApi = {
   sections: SectionEntry[];
@@ -109,7 +116,13 @@ export function PageContentsProvider({
       register,
       chipsRef,
       inMargin,
-      scrollToSection: (id) => scrollToNode(sections.find((s) => s.id === id)?.node.current),
+      scrollToSection: (id) => {
+        const entry = sections.find((x) => x.id === id);
+        if (!entry) return;
+        entry.reveal?.();
+        // Let an opened section lay out before measuring where it is.
+        requestAnimationFrame(() => scrollToNode(entry.node.current));
+      },
       scrollToContents: () => scrollToNode(chipsRef.current),
       scrollToTop: () => scrollRef.current?.scrollTo({ y: 0, animated: true }),
     }),
@@ -122,22 +135,62 @@ export function PageContentsProvider({
 /**
  * One section of a reading page. It appears in the page's contents under `title`.
  * Pass `heading` to draw the standard section heading as well.
+ * Pass `fold` to show only a heading row (and `summary`) until the reader opens it; a chip in the
+ * contents opens it too. `startOpen` decides how it begins.
  */
-export function Section({ title, children, style, heading }: { title: string; children: React.ReactNode; style?: ViewStyle; heading?: boolean }) {
+export function Section({
+  title,
+  children,
+  style,
+  heading,
+  fold,
+  startOpen = false,
+  summary,
+}: {
+  title: string;
+  children: React.ReactNode;
+  style?: ViewStyle;
+  heading?: boolean;
+  fold?: boolean;
+  startOpen?: boolean;
+  summary?: string;
+}) {
   const page = usePageContents();
   const t = useTheme();
   const ref = useRef<HostInstance | null>(null);
   const order = useRef(nextOrder++).current;
+  const [open, setOpen] = useState(!fold || startOpen);
   const register = page?.register;
-  useEffect(() => (register ? register({ id: sectionId(title), title, order, node: ref }) : undefined), [register, title, order]);
+  const reveal = useCallback(() => setOpen(true), []);
+  useEffect(
+    () => (register ? register({ id: sectionId(title), title, order, node: ref, reveal: fold ? reveal : undefined }) : undefined),
+    [register, title, order, fold, reveal],
+  );
   return (
     <View ref={ref} style={[{ gap: space.md }, style]}>
-      {heading ? (
+      {fold ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
+          accessibilityLabel={summary && !open ? `${title}. ${summary}` : title}
+          onPress={() => setOpen((o) => !o)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, borderBottomWidth: 1, borderBottomColor: t.divider, paddingBottom: 8 }}
+        >
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text accessibilityRole="header" style={{ color: t.text, fontFamily: fonts.serifMedium, fontSize: 22, lineHeight: 28 }}>
+              {title}
+            </Text>
+            {summary && !open ? <Text style={{ color: t.textMuted, fontFamily: fonts.body, fontSize: 13, lineHeight: 18 }}>{summary}</Text> : null}
+          </View>
+          <Text style={{ color: t.gold, fontSize: 16 }}>{open ? '−' : '+'}</Text>
+        </Pressable>
+      ) : heading ? (
         <Text accessibilityRole="header" style={{ color: t.text, fontFamily: fonts.serifMedium, fontSize: 24, lineHeight: 30 }}>
           {title}
         </Text>
       ) : null}
-      {children}
+      {open ? children : null}
     </View>
   );
 }
@@ -159,7 +212,7 @@ export function ContentsChips() {
             onPress={() => page.scrollToSection(s.id)}
             hitSlop={4}
             style={({ pressed }) => ({
-              minHeight: 32,
+              minHeight: 40,
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: radii.chip,
@@ -191,7 +244,7 @@ export function FloatingContents({ visible, bottom }: { visible: boolean; bottom
         position: 'absolute',
         right: 16,
         bottom,
-        minHeight: 40,
+        minHeight: 44,
         paddingHorizontal: 16,
         borderRadius: radii.chip,
         borderWidth: 1,

@@ -49,7 +49,8 @@ function LinkText({ label, url }: { label: string; url: string }) {
 export function PaperCard({ paper }: { paper: Paper }) {
   const t = useTheme();
   const pm = pubmedUrl(paper);
-  const [why, setWhy] = useState(true);
+  // Source notes open on request, so a page of papers stays short.
+  const [why, setWhy] = useState(false);
   const notes = aboutSource(paper);
   return (
     <View style={{ backgroundColor: t.raised, borderRadius: radii.row, borderWidth: 1, borderColor: t.border, padding: 14, gap: 6 }}>

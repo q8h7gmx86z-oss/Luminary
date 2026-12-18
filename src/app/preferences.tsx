@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ContentsChips, Section } from '@/components/contents';
-import { Body, Card, Heading, Screen, Title } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Body, Screen, Title } from '@/components/ui';
 import { Settings, useStore } from '@/lib/store';
-import { space, useTheme } from '@/lib/theme';
+import { fonts, space, useTheme } from '@/lib/theme';
 import { Goal, GOAL_NAMES } from '@/training/planner';
 
 function Segmented<T extends string | number>({
@@ -19,6 +20,10 @@ function Segmented<T extends string | number>({
   label: string;
 }) {
   const t = useTheme();
+  const row = useContext(RowContext);
+  const chosen = options.find((o) => o.value === value)?.label ?? '';
+  const report = row?.report;
+  useEffect(() => report?.(label, chosen), [report, label, chosen]);
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {options.map((o) => {
@@ -31,8 +36,8 @@ function Segmented<T extends string | number>({
             onPress={() => onChange(o.value)}
             style={{
               flexGrow: 1,
-              minHeight: 44,
-              paddingHorizontal: 14,
+              minHeight: 40,
+              paddingHorizontal: 12,
               borderRadius: 12,
               borderWidth: 2,
               alignItems: 'center',
@@ -49,13 +54,49 @@ function Segmented<T extends string | number>({
   );
 }
 
+/** Lets the choices inside a row tell the row what is currently chosen. */
+const RowContext = createContext<{ report: (label: string, chosen: string) => void } | null>(null);
+
+/**
+ * One setting on one line: its name and what it is set to now. Tap to open it: a line on why it
+ * matters, and the choices. The choices stay mounted while closed, so the line is always current.
+ */
 function Row({ title, why, children }: { title: string; why: string; children: React.ReactNode }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const report = useCallback((label: string, value: string) => setChosen((c) => (c[label] === value ? c : { ...c, [label]: value })), []);
+  const now = Object.values(chosen).join(' · ');
   return (
-    <Card>
-      <Heading>{title}</Heading>
-      <Body muted>{why}</Body>
-      {children}
-    </Card>
+    <View style={{ borderBottomWidth: 1, borderBottomColor: t.hairline }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        accessibilityLabel={`${title}: ${now}`}
+        accessibilityHint={open ? 'Closes this setting' : 'Opens this setting to change it'}
+        onPress={() => setOpen((o) => !o)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 10 }}
+      >
+        {({ pressed }) => (
+          <>
+            <Text style={{ flex: 1, color: pressed ? t.gold : t.text, fontFamily: fonts.medium, fontSize: 15 }}>{title}</Text>
+            <Text numberOfLines={1} style={{ maxWidth: '55%', color: t.gold, fontFamily: fonts.body, fontSize: 14, textAlign: 'right' }}>
+              {now}
+            </Text>
+            <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}>
+              <Icon name="arrow" size={14} color={t.textMuted} />
+            </View>
+          </>
+        )}
+      </Pressable>
+      <RowContext.Provider value={{ report }}>
+        <View style={{ display: open ? 'flex' : 'none', gap: 10, paddingBottom: 14 }}>
+          <Text style={{ color: t.textSoft, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19 }}>{why}</Text>
+          {children}
+        </View>
+      </RowContext.Provider>
+    </View>
   );
 }
 
@@ -75,7 +116,7 @@ export default function Preferences() {
       <Body muted>Set Luminary up the way your brain works best. Change anything, any time.</Body>
       <ContentsChips />
 
-      <Section title="Your plan" heading style={{ gap: space.xl }}>
+      <Section title="Your plan" heading style={{ gap: 0 }}>
         <Row
           title="Training goal"
           why="Your plan puts extra work into this area. Mixed lets Luminary target whichever skill has the most room to grow."
@@ -130,7 +171,7 @@ export default function Preferences() {
   
       </Section>
 
-      <Section title="Look and feel" heading style={{ gap: space.xl }}>
+      <Section title="Look and feel" heading style={{ gap: 0 }}>
         <Row
           title="Visuals"
           why="Minimal is a lower-stimulation mode. It turns off glows, count-ups and moving effects, so the screen stays calm and still."
@@ -180,7 +221,7 @@ export default function Preferences() {
   
       </Section>
 
-      <Section title="Sound and touch" heading style={{ gap: space.xl }}>
+      <Section title="Sound and touch" heading style={{ gap: 0 }}>
         <Row title="Sound" why="Gentle cues for right and wrong answers. Turn them down or off if they distract you.">
           <Segmented<'off' | 'gentle' | 'standard'>
             label="Sound"
@@ -224,7 +265,7 @@ export default function Preferences() {
   
       </Section>
 
-      <Section title="Aura" heading style={{ gap: space.xl }}>
+      <Section title="Aura" heading style={{ gap: 0 }}>
         <Row
           title="Aura"
           why="Aura, your companion, explains each session and what your results mean. In games, it reacts quietly to right and wrong answers. Choose guidance only if any movement beside a game distracts you."

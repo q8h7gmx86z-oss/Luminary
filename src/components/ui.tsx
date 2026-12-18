@@ -100,10 +100,10 @@ export function Screen({
           >
             {chrome ? (
               <View style={{ width: '100%', maxWidth: widths.column }}>
-                <TopBar group={route.group} />
+                <TopBar group={route.group} compact={!route.isTabRoot} />
               </View>
             ) : null}
-            <FadeIn style={{ width: '100%', maxWidth: widths[width], gap: space.xl, marginTop: chrome ? 26 : 0 }}>
+            <FadeIn style={{ width: '100%', maxWidth: widths[width], gap: space.xl, marginTop: chrome ? (route.isTabRoot ? 26 : 18) : 0 }}>
               {chrome && !route.isTabRoot ? <PageHeading title={title ?? route.title} group={route.group} /> : null}
               {contents === 'auto' ? <ContentsChips /> : null}
               {children}
