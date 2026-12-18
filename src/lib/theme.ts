@@ -126,7 +126,7 @@ const rem = (n: number) => Math.round(n * REM * 10) / 10;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 34, gutter: 18 };
 /** Column widths. */
-export const widths = { column: 700, narrow: 460, reading: 640, wide: 980 };
+export const widths = { column: 700, narrow: 460, reading: 640, wide: 980, lobby: 1000 };
 /** Corners: 4 buttons, 6 inputs and inset boxes, 8 panels, 10 cards, 999 chips. */
 export const radius = 10;
 export const radii = { button: 4, input: 6, sm: 6, panel: 8, card: 10, row: 10, chip: 999 };

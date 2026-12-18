@@ -1,8 +1,12 @@
 import { router } from 'expo-router';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  HostInstance,
+  ScrollViewInstance,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Pressable,
   PressableStateCallbackType,
   ScrollView,
@@ -11,14 +15,18 @@ import {
   TextInput,
   TextInputProps,
   TextStyle,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { column, marginContents } from '@/lib/pagelayout';
 import { fonts, motion, radii, space, type, useTheme, widths } from '@/lib/theme';
 
 import { Backdrop, Footer, PageHeading, TopBar, useRouteInfo } from './chrome';
+import { ContentsChips, FloatingContents, MarginContents, PageContentsProvider } from './contents';
+import { ColumnContext } from './lobby';
 import { Icon } from './Icon';
 import { useReducedMotion } from './motion';
 
@@ -51,39 +59,68 @@ export function Screen({
   title,
   width = 'column',
   chrome = true,
+  contents = 'auto',
 }: {
   children: React.ReactNode;
   /** Overrides the page title for inner screens. */
   title?: string;
+  /** 'lobby' for pages of doors and rows, which may widen to about 1000pt on iPad and desktop. */
   width?: keyof typeof widths;
   /** False for screens that stand alone, such as onboarding. */
   chrome?: boolean;
+  /** 'auto' puts the "On this page" chips under the page title; 'manual' when the page places <ContentsChips /> itself. */
+  contents?: 'auto' | 'manual';
 }) {
   const insets = useSafeAreaInsets();
   const route = useRouteInfo();
+  const win = useWindowDimensions();
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const viewportRef = useRef<HostInstance | null>(null);
+  const scrollY = useRef(0);
+  const [pastFirstScreen, setPastFirstScreen] = useState(false);
+  const col = column(win.width, widths[width], space.gutter);
+  const margin = marginContents(win.width, widths[width]);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollY.current = e.nativeEvent.contentOffset.y;
+    const past = scrollY.current > win.height;
+    if (past !== pastFirstScreen) setPastFirstScreen(past);
+  };
   return (
-    <View style={{ flex: 1 }}>
+    <View ref={viewportRef} style={{ flex: 1 }}>
       <Backdrop />
-      <ScrollView
-        style={{ backgroundColor: 'transparent' }}
-        contentContainerStyle={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {chrome ? (
-          <View style={{ width: '100%', maxWidth: widths.column }}>
-            <TopBar group={route.group} />
-          </View>
-        ) : null}
-        <FadeIn style={{ width: '100%', maxWidth: widths[width], gap: space.xl, marginTop: chrome ? 26 : 0 }}>
-          {chrome && !route.isTabRoot ? <PageHeading title={title ?? route.title} group={route.group} /> : null}
-          {children}
-        </FadeIn>
-        {chrome ? (
-          <View style={{ width: '100%', maxWidth: widths.column }}>
-            <Footer />
-          </View>
-        ) : null}
-      </ScrollView>
+      <PageContentsProvider scrollRef={scrollRef} viewportRef={viewportRef} scrollY={scrollY} inMargin={Boolean(margin)}>
+        <ColumnContext.Provider value={col}>
+          <ScrollView
+            ref={scrollRef}
+            onScroll={onScroll}
+            scrollEventThrottle={32}
+            style={{ backgroundColor: 'transparent' }}
+            contentContainerStyle={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 32 }]}
+            keyboardShouldPersistTaps="handled"
+          >
+            {chrome ? (
+              <View style={{ width: '100%', maxWidth: widths.column }}>
+                <TopBar group={route.group} />
+              </View>
+            ) : null}
+            <FadeIn style={{ width: '100%', maxWidth: widths[width], gap: space.xl, marginTop: chrome ? 26 : 0 }}>
+              {chrome && !route.isTabRoot ? <PageHeading title={title ?? route.title} group={route.group} /> : null}
+              {contents === 'auto' ? <ContentsChips /> : null}
+              {children}
+            </FadeIn>
+            {chrome ? (
+              <View style={{ width: '100%', maxWidth: widths.column }}>
+                <Footer />
+              </View>
+            ) : null}
+          </ScrollView>
+          {margin ? (
+            <MarginContents left={margin.left} width={margin.width} top={insets.top + 220} />
+          ) : (
+            <FloatingContents visible={pastFirstScreen} bottom={insets.bottom + 20} />
+          )}
+        </ColumnContext.Provider>
+      </PageContentsProvider>
     </View>
   );
 }
